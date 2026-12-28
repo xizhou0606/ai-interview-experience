@@ -13,8 +13,8 @@ export function HeroSection() {
         <h1>为下一个项目，<br />选对 <em>AI 技术方案</em></h1>
         <p>从“我要做什么”出发，比较候选技术、理解核心原理和工程取舍。决定采用后，再进入官方 API 与真实源码。你不需要先背任何框架名。</p>
         <div className="hero-actions">
-          <button className="button button-primary" onClick={() => navigateTo('#technologies')}><Play size={16} fill="currentColor" />按项目目标选技术</button>
-          <button className="button button-quiet" onClick={() => navigateTo('#roadmap')}>查看选型路线<ArrowRight size={16} /></button>
+          <button className="button button-primary" onClick={() => navigateTo('#review')}><Play size={16} fill="currentColor" />直接进入按日复习笔记</button>
+          <button className="button button-quiet" onClick={() => navigateTo('#technologies')}>按项目目标选技术<ArrowRight size={16} /></button>
         </div>
         <div className="hero-proof"><span><BadgeCheck size={15} />先判断是否需要</span><span><BadgeCheck size={15} />讲清原理与取舍</span><span><BadgeCheck size={15} />最后查看 API 和源码</span></div>
       </div>

@@ -11,4 +11,5 @@ export type AppRoute =
   | { page: 'projects' }
   | { page: 'patterns' }
   | { page: 'news' }
+  | { page: 'review' }
   | { page: 'sources' }

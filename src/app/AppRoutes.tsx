@@ -15,6 +15,7 @@ const FrameworkApiExplorerPage = lazy(() => import('../pages/framework-api-explo
 const ApiExplorerPage = lazy(() => import('../pages/api-explorer/ApiExplorerPage').then((module) => ({ default: module.ApiExplorerPage })))
 const ApiDetailRoutePage = lazy(() => import('../pages/api-detail/ApiDetailRoutePage').then((module) => ({ default: module.ApiDetailRoutePage })))
 const CoveragePage = lazy(() => import('../pages/coverage/CoveragePage').then((module) => ({ default: module.CoveragePage })))
+const ReviewPage = lazy(() => import('../pages/review/ReviewPage').then((module) => ({ default: module.ReviewPage })))
 
 export function AppRoutes({ route }: { route: AppRoute }) {
   if (route.page === 'home') return <HomePage />
@@ -27,6 +28,7 @@ export function AppRoutes({ route }: { route: AppRoute }) {
   if (route.page === 'projects') return <ProjectsPage />
   if (route.page === 'patterns') return <PatternsPage />
   if (route.page === 'news') return <NewsPage />
+  if (route.page === 'review') return <ReviewPage />
   if (route.page === 'sources') return <SourcesPage />
   if (route.page === 'api') {
     return <ApiDetailRoutePage slug={route.slug} />
