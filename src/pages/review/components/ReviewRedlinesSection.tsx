@@ -4,29 +4,44 @@ import type { ReviewRedline } from '../../../data/study-review'
 
 interface ReviewRedlinesSectionProps {
   redlines: ReviewRedline[]
+  activeDate: string
   onJumpToTopic: (topicId: string) => void
 }
 
-export function ReviewRedlinesSection({ redlines, onJumpToTopic }: ReviewRedlinesSectionProps) {
-  const [open, setOpen] = useState(true)
+export function ReviewRedlinesSection({ redlines, activeDate, onJumpToTopic }: ReviewRedlinesSectionProps) {
+  const [open, setOpen] = useState(false)
+  const scoped = activeDate === '全部日期' ? redlines : redlines.filter((item) => item.date === activeDate)
+  const displayItems = scoped.length > 0 ? scoped : redlines
 
   return (
-    <section className="review-redlines" id="section-0">
-      <div className="review-redlines-head">
-        <div>
-          <span className="review-redlines-kicker"><AlertTriangle size={14} /> 考前 1 分钟速刷</span>
-          <h2>12 条高频易混「排雷红线」</h2>
-          <p>汇总近 5 天复盘中最容易说反的 12 个直觉陷阱，点击任意卡片直接定位到当天详解。</p>
+    <section className={`review-redlines${open ? ' is-open' : ''}`} id="section-0">
+      <div className="review-redlines-bar" onClick={() => setOpen((value) => !value)}>
+        <div className="review-redlines-summary">
+          <span className="review-redlines-kicker"><AlertTriangle size={13} /> 考前速刷</span>
+          <strong>
+            {activeDate === '全部日期'
+              ? `12 条高频易混「排雷红线」`
+              : `${activeDate} 当天重点排雷（${displayItems.length} 条）`}
+          </strong>
+          <small>点击展开核对最容易说反的直觉误区，支持一键定位正文</small>
         </div>
-        <button type="button" className="review-outline-btn" onClick={() => setOpen((value) => !value)}>
-          <span>{open ? '收起排雷表' : '展开排雷表'}</span>
+        <button
+          type="button"
+          className="review-redlines-toggle"
+          aria-expanded={open}
+          onClick={(event) => {
+            event.stopPropagation()
+            setOpen((value) => !value)
+          }}
+        >
+          <span>{open ? '收起' : `展开 ${displayItems.length} 条`}</span>
           {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
         </button>
       </div>
 
       {open && (
         <div className="review-redlines-grid">
-          {redlines.map((item, index) => (
+          {displayItems.map((item, index) => (
             <button
               type="button"
               className="review-redline-card"

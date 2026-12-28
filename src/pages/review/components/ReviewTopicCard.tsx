@@ -2,6 +2,7 @@ import { AlertTriangle, CheckCircle2, ChevronDown, ChevronUp, Circle, Lightbulb,
 import type { ReviewDomain, ReviewTopic } from '../../../data/study-review'
 
 interface ReviewTopicCardProps {
+  index: number
   topic: ReviewTopic
   expanded: boolean
   reviewed: boolean
@@ -18,7 +19,21 @@ const DOMAIN_CLASS: Record<ReviewDomain, string> = {
   面试实战: 'review-badge review-badge-interview',
 }
 
+function renderPointText(point: string) {
+  const colonIndex = point.indexOf('：')
+  if (colonIndex > 0 && colonIndex <= 26) {
+    return (
+      <>
+        <strong>{point.slice(0, colonIndex + 1)}</strong>
+        {point.slice(colonIndex + 1)}
+      </>
+    )
+  }
+  return point
+}
+
 export function ReviewTopicCard({
+  index,
   topic,
   expanded,
   reviewed,
@@ -33,8 +48,9 @@ export function ReviewTopicCard({
     >
       <div className="review-card-top">
         <div className="review-card-meta">
+          <span className="review-card-index">{String(index + 1).padStart(2, '0')}</span>
           <span className={DOMAIN_CLASS[topic.domain]}>{topic.domain}</span>
-          <time>{topic.date} · {topic.timeLabel}</time>
+          <time>{topic.timeLabel}</time>
         </div>
         <div className="review-card-actions">
           <button
@@ -52,7 +68,7 @@ export function ReviewTopicCard({
             onClick={() => onToggleExpand(topic.id)}
             aria-expanded={expanded}
           >
-            <span>{expanded ? '收起详解' : '展开详解'}</span>
+            <span>{expanded ? '收起' : '展开'}</span>
             {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
           </button>
         </div>
@@ -65,7 +81,7 @@ export function ReviewTopicCard({
       </div>
 
       <div className="review-oneliner">
-        <Sparkles size={15} />
+        <Sparkles size={16} />
         <div>
           <span>一句话大白话秒懂</span>
           <p>{topic.oneLiner}</p>
@@ -76,7 +92,7 @@ export function ReviewTopicCard({
         <div className="review-card-body">
           {topic.analogy && (
             <div className="review-analogy">
-              <Lightbulb size={15} />
+              <Lightbulb size={16} />
               <div>
                 <strong>生活类比画面</strong>
                 <p>{topic.analogy}</p>
@@ -88,7 +104,7 @@ export function ReviewTopicCard({
             <section className="review-subsection" key={section.heading}>
               <h4>{section.heading}</h4>
               <ul>
-                {section.points.map((point) => <li key={point}>{point}</li>)}
+                {section.points.map((point) => <li key={point}>{renderPointText(point)}</li>)}
               </ul>
             </section>
           ))}
@@ -130,9 +146,9 @@ export function ReviewTopicCard({
                 <strong>高频易混排雷（当天重点纠偏）</strong>
               </div>
               {topic.pitfalls.map((item) => (
-                <div className="review-pitfall-item" key={item.wrong}>
-                  <p className="review-pitfall-wrong"><span>误区</span>{item.wrong}</p>
-                  <p className="review-pitfall-right"><span>正解</span>{item.right}</p>
+                <div className="review-pitfall-grid" key={item.wrong}>
+                  <div className="review-pitfall-wrong"><span>常见误区</span><p>{item.wrong}</p></div>
+                  <div className="review-pitfall-right"><span>标准正解</span><p>{item.right}</p></div>
                 </div>
               ))}
             </div>
