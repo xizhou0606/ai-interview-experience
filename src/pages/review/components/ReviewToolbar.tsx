@@ -8,6 +8,7 @@ import {
   Minimize2,
   RotateCcw,
   Search,
+  Zap,
 } from 'lucide-react'
 import { REVIEW_DOMAINS, type ReviewDay, type ReviewDomain } from '../../../data/study-review'
 
@@ -19,6 +20,7 @@ interface ReviewToolbarProps {
   dateFilter: DateFilter
   domainFilter: DomainFilter
   onlyUnreviewed: boolean
+  compactMode: boolean
   days: ReviewDay[]
   totalTopics: number
   visibleTopicCount: number
@@ -29,6 +31,7 @@ interface ReviewToolbarProps {
   onDateChange: (value: DateFilter) => void
   onDomainChange: (value: DomainFilter) => void
   onToggleUnreviewed: () => void
+  onToggleCompactMode: () => void
   onToggleExpandAll: () => void
   onResetProgress: () => void
 }
@@ -38,6 +41,7 @@ export function ReviewToolbar({
   dateFilter,
   domainFilter,
   onlyUnreviewed,
+  compactMode,
   days,
   totalTopics,
   visibleTopicCount,
@@ -48,6 +52,7 @@ export function ReviewToolbar({
   onDateChange,
   onDomainChange,
   onToggleUnreviewed,
+  onToggleCompactMode,
   onToggleExpandAll,
   onResetProgress,
 }: ReviewToolbarProps) {
@@ -91,7 +96,7 @@ export function ReviewToolbar({
                 onChange={(event) => onDateChange(event.target.value)}
               >
                 <option value="全部日期">
-                  全部日期（{days[days.length - 1]?.date} ~ {days[0]?.date} · 共 {totalTopics} 专题）
+                  全部日期（{days[days.length - 1]?.date} ~ {days[0]?.date} · {totalTopics} 专题）
                 </option>
                 {days.map((day) => (
                   <option key={day.date} value={day.date}>
@@ -116,7 +121,7 @@ export function ReviewToolbar({
         <div className="review-field review-domain-field">
           <label htmlFor="review-domain-select">
             <Filter size={14} />
-            <span>按领域筛选</span>
+            <span>按领域</span>
           </label>
           <div className="review-select-wrap">
             <select
@@ -136,14 +141,14 @@ export function ReviewToolbar({
         <div className="review-field review-search-field">
           <label htmlFor="review-search-input">
             <Search size={14} />
-            <span>页内检索</span>
+            <span>搜关键词</span>
           </label>
           <div className="review-search-input">
             <input
               id="review-search-input"
               value={query}
               onChange={(event) => onQueryChange(event.target.value)}
-              placeholder="搜 CAS / SSE / Fiber / F5 / RAG…"
+              placeholder="CAS / SSE / Fiber / F5 / RAG…"
             />
             {query && <button type="button" onClick={() => onQueryChange('')}>清空</button>}
           </div>
@@ -152,11 +157,11 @@ export function ReviewToolbar({
 
       <div className="review-status-bar">
         <div className="review-status-left">
-          <span className="review-status-count">当前显示 <strong>{visibleTopicCount}</strong> 个专题</span>
+          <span className="review-status-count">显示 <strong>{visibleTopicCount}</strong> 专题</span>
           <span className="review-status-sep" aria-hidden="true" />
           <span className="review-status-progress">
             <CheckCircle2 size={14} />
-            <span>已复习 <strong>{reviewedCount}/{totalTopics}</strong>（{progressPercent}%）</span>
+            <span>已掌握 <strong>{reviewedCount}/{totalTopics}</strong>（{progressPercent}%）</span>
             <i className="review-mini-track"><b style={{ width: `${progressPercent}%` }} /></i>
           </span>
           {reviewedCount > 0 && (
@@ -169,14 +174,23 @@ export function ReviewToolbar({
         <div className="review-status-actions">
           <button
             type="button"
+            className={`review-inline-action${compactMode ? ' active' : ''}`}
+            onClick={onToggleCompactMode}
+            title="只看一句话秒懂、避坑与面试 30 秒口语"
+          >
+            <Zap size={13} />
+            <span>{compactMode ? '闪卡速背：开' : '闪卡速背'}</span>
+          </button>
+          <button
+            type="button"
             className={`review-inline-action${onlyUnreviewed ? ' active' : ''}`}
             onClick={onToggleUnreviewed}
           >
-            仅看未复习
+            仅看未掌握
           </button>
           <button type="button" className="review-inline-action" onClick={onToggleExpandAll}>
             {allExpanded ? <Minimize2 size={13} /> : <Expand size={13} />}
-            <span>{allExpanded ? '全部折叠' : '全部展开'}</span>
+            <span>{allExpanded ? '折叠' : '展开'}</span>
           </button>
         </div>
       </div>

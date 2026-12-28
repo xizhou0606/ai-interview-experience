@@ -36,11 +36,11 @@ export interface ReviewTopic {
   tags: string[]
   oneLiner: string
   analogy?: string
-  sections: ReviewSectionBlock[]
+  sections?: ReviewSectionBlock[]
   tables?: ReviewComparisonTable[]
   codeBlocks?: ReviewCodeBlock[]
   pitfalls?: ReviewPitfall[]
-  interviewAnswer: string
+  interviewPoints: string[]
 }
 
 export interface ReviewDay {

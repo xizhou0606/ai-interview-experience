@@ -22,6 +22,7 @@ export function ReviewPage() {
   const [domainFilter, setDomainFilter] = useState<DomainFilter>('全部领域')
   const [query, setQuery] = useState('')
   const [onlyUnreviewed, setOnlyUnreviewed] = useState(false)
+  const [compactMode, setCompactMode] = useState(false)
   const [highlightedId, setHighlightedId] = useState<string | null>(() => readHashParam('topic'))
   const [expandedIds, setExpandedIds] = useState<string[]>(() => allReviewTopics.map((topic) => topic.id))
   const { checkedIds, toggleReviewed, resetProgress } = useReviewProgress()
@@ -65,8 +66,8 @@ export function ReviewPage() {
             topic.domain,
             topic.date,
             ...topic.tags,
-            topic.interviewAnswer,
-            ...topic.sections.flatMap((section) => [section.heading, ...section.points]),
+            ...topic.interviewPoints,
+            ...(topic.sections ?? []).flatMap((section) => [section.heading, ...section.points]),
           ].join(' ').toLowerCase()
           return haystack.includes(normalizedQuery)
         }),
@@ -118,12 +119,12 @@ export function ReviewPage() {
         <PageIntro
           kicker="STUDY REVIEW · 2026-12-24 TO 2026-12-28"
           title="按日期复习笔记"
-          description="完整归档 12 月 24 日至 28 日深度学习的全部核心面试知识点。通过上方日期选择框快速切换到任意一天，每节均配有大白话秒懂、生活类比、核心拆解、对比表、代码与面试背诵版。"
+          description="去废话精炼版：用日期选择框按天切题，支持一键开启「闪卡速背」只刷核心结论、避坑和面试 30 秒口语。"
           stats={[
-            [String(studyReviewDays.length), '天学习日志'],
-            [String(allReviewTopics.length), '个深度专题'],
-            [String(studyReviewRedlines.length), '条排雷红线'],
-            [`${progressPercent}%`, `复习进度 (${reviewedCount}/${allReviewTopics.length})`],
+            [String(studyReviewDays.length), '天日志'],
+            [String(allReviewTopics.length), '个专题'],
+            [String(studyReviewRedlines.length), '条红线'],
+            [`${progressPercent}%`, `已掌握 ${reviewedCount}/${allReviewTopics.length}`],
           ]}
         />
 
@@ -132,6 +133,7 @@ export function ReviewPage() {
           dateFilter={dateFilter}
           domainFilter={domainFilter}
           onlyUnreviewed={onlyUnreviewed}
+          compactMode={compactMode}
           days={studyReviewDays}
           totalTopics={allReviewTopics.length}
           visibleTopicCount={visibleTopics.length}
@@ -142,6 +144,7 @@ export function ReviewPage() {
           onDateChange={setDateFilter}
           onDomainChange={setDomainFilter}
           onToggleUnreviewed={() => setOnlyUnreviewed((value) => !value)}
+          onToggleCompactMode={() => setCompactMode((value) => !value)}
           onToggleExpandAll={toggleExpandAll}
           onResetProgress={resetProgress}
         />
@@ -153,7 +156,7 @@ export function ReviewPage() {
             <header className="review-day-header">
               <div className="review-day-eyebrow">
                 <span className="review-day-pill">{day.date} · {day.weekday}</span>
-                <em>{day.topics.length} 个深度专题</em>
+                <em>{day.topics.length} 个专题</em>
               </div>
               <h2>{day.theme}</h2>
               <p>{day.summary}</p>
@@ -166,6 +169,7 @@ export function ReviewPage() {
                     index={topicIndex}
                     topic={topic}
                     expanded={expandedIds.includes(topic.id)}
+                    compactMode={compactMode}
                     reviewed={checkedIds.includes(topic.id)}
                     highlighted={highlightedId === topic.id}
                     onToggleExpand={toggleExpand}
@@ -182,7 +186,7 @@ export function ReviewPage() {
             <Search size={20} />
             <div>
               <strong>没有匹配的复习专题</strong>
-              <p>试试清空关键词，或在日期选择框中切回“全部日期”。</p>
+              <p>清空关键词或在日期选择框切回“全部日期”。</p>
             </div>
           </div>
         )}

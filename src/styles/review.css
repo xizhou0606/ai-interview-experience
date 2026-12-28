@@ -772,7 +772,7 @@
 .review-pitfall-right p { color: #194d37; }
 
 .review-interview-box {
-  padding: 16px 18px;
+  padding: 15px 17px;
   background: #f3f9f5;
   border: 1px solid #c3e2d0;
   border-left: 4px solid var(--forest);
@@ -783,16 +783,44 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   color: var(--forest);
   font-size: 13.5px;
 }
 
-.review-interview-box p {
+.review-interview-list {
   margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.review-interview-list li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
   color: var(--ink);
-  font-size: 14.5px;
-  line-height: 1.85;
+  font-size: 14px;
+  line-height: 1.78;
+}
+
+.review-interview-list li span {
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: var(--forest-2);
+  border-radius: 999px;
+  font: 800 11px ui-monospace, SFMono-Regular, monospace;
+}
+
+.review-interview-list li strong {
+  color: var(--forest);
+  font-weight: 800;
 }
 
 @container docs (max-width: 720px) {

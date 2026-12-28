@@ -5,6 +5,7 @@ interface ReviewTopicCardProps {
   index: number
   topic: ReviewTopic
   expanded: boolean
+  compactMode: boolean
   reviewed: boolean
   highlighted: boolean
   onToggleExpand: (id: string) => void
@@ -36,6 +37,7 @@ export function ReviewTopicCard({
   index,
   topic,
   expanded,
+  compactMode,
   reviewed,
   highlighted,
   onToggleExpand,
@@ -60,7 +62,7 @@ export function ReviewTopicCard({
             aria-pressed={reviewed}
           >
             {reviewed ? <CheckCircle2 size={14} /> : <Circle size={14} />}
-            <span>{reviewed ? '已复习' : '标记已复习'}</span>
+            <span>{reviewed ? '已掌握' : '标记掌握'}</span>
           </button>
           <button
             type="button"
@@ -83,24 +85,24 @@ export function ReviewTopicCard({
       <div className="review-oneliner">
         <Sparkles size={16} />
         <div>
-          <span>一句话大白话秒懂</span>
+          <span>一句话秒懂</span>
           <p>{topic.oneLiner}</p>
         </div>
       </div>
 
       {expanded && (
         <div className="review-card-body">
-          {topic.analogy && (
+          {!compactMode && topic.analogy && (
             <div className="review-analogy">
               <Lightbulb size={16} />
               <div>
-                <strong>生活类比画面</strong>
+                <strong>画面记忆</strong>
                 <p>{topic.analogy}</p>
               </div>
             </div>
           )}
 
-          {topic.sections.map((section) => (
+          {!compactMode && topic.sections?.map((section) => (
             <section className="review-subsection" key={section.heading}>
               <h4>{section.heading}</h4>
               <ul>
@@ -109,7 +111,7 @@ export function ReviewTopicCard({
             </section>
           ))}
 
-          {topic.tables?.map((table) => (
+          {!compactMode && topic.tables?.map((table) => (
             <div className="review-table-block" key={table.title}>
               <div className="review-block-label">{table.title}</div>
               <div className="review-table-scroll">
@@ -129,7 +131,7 @@ export function ReviewTopicCard({
             </div>
           ))}
 
-          {topic.codeBlocks?.map((block) => (
+          {!compactMode && topic.codeBlocks?.map((block) => (
             <div className="review-code-block" key={block.title}>
               <div className="review-code-head">
                 <span>{block.title}</span>
@@ -143,12 +145,12 @@ export function ReviewTopicCard({
             <div className="review-pitfalls">
               <div className="review-pitfalls-head">
                 <AlertTriangle size={15} />
-                <strong>高频易混排雷（当天重点纠偏）</strong>
+                <strong>高频避坑</strong>
               </div>
               {topic.pitfalls.map((item) => (
                 <div className="review-pitfall-grid" key={item.wrong}>
-                  <div className="review-pitfall-wrong"><span>常见误区</span><p>{item.wrong}</p></div>
-                  <div className="review-pitfall-right"><span>标准正解</span><p>{item.right}</p></div>
+                  <div className="review-pitfall-wrong"><span>误区</span><p>{item.wrong}</p></div>
+                  <div className="review-pitfall-right"><span>正解</span><p>{item.right}</p></div>
                 </div>
               ))}
             </div>
@@ -157,9 +159,16 @@ export function ReviewTopicCard({
           <div className="review-interview-box">
             <div className="review-interview-head">
               <Mic size={15} />
-              <strong>面试高分直接背诵版</strong>
+              <strong>面试 30 秒口语答法</strong>
             </div>
-            <p>{topic.interviewAnswer}</p>
+            <ol className="review-interview-list">
+              {topic.interviewPoints.map((point, idx) => (
+                <li key={point}>
+                  <span>{idx + 1}</span>
+                  <div>{renderPointText(point)}</div>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       )}
