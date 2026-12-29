@@ -1,4 +1,4 @@
-import { Code2, Menu, Search } from 'lucide-react'
+import { ArrowUpRight, Briefcase, Code2, Menu, Search } from 'lucide-react'
 import { NAV_ITEMS } from '../../../app/navigation'
 import { navigateTo } from '../../../app/router'
 import { AppLogo } from '../../brand/AppLogo/AppLogo'
@@ -30,6 +30,9 @@ export function Header({ active, onSearch, onMenu }: HeaderProps) {
           })}
         </nav>
         <div className="header-actions">
+          <button className="header-interview-pill" onClick={() => navigateTo('#interview')} aria-label="打开独立面试沉淀工作台">
+            <Briefcase size={14} /><span>面试沉淀</span><ArrowUpRight size={13} />
+          </button>
           <button className="search-trigger" onClick={onSearch} aria-label="搜索复习笔记、技术栈或 API ⌘ K">
             <Search size={15} /><span>搜索复习笔记、技术栈、API…</span><kbd>⌘K</kbd>
           </button>

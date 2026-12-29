@@ -29,21 +29,21 @@ export function InterviewCard({
   return (
     <article
       id={`interview-${entry.id}`}
-      className={`interview-card${checked ? ' is-checked' : ''}${highlighted ? ' is-highlighted' : ''}`}
+      className={`ih-card${checked ? ' is-checked' : ''}${highlighted ? ' is-highlighted' : ''}`}
     >
-      <div className="interview-card-head">
-        <div className="interview-card-meta">
-          <span className="review-topic-index">{String(index + 1).padStart(2, '0')}</span>
-          <span className={`interview-priority ${priorityClass}`}>{entry.priority}</span>
-          <span className="review-domain-badge">{modMeta?.shortLabel ?? entry.module}</span>
-          <span className="interview-subcat">{entry.subCategory}</span>
-          <span className="interview-period-tag">{entry.period}</span>
+      <div className="ih-card-head">
+        <div className="ih-card-meta">
+          <span className="ih-index">{String(index + 1).padStart(2, '0')}</span>
+          <span className={`ih-priority ${priorityClass}`}>{entry.priority}</span>
+          <span className="ih-mod-badge">{modMeta?.shortLabel ?? entry.module}</span>
+          <span className="ih-subcat">{entry.subCategory}</span>
+          <span className="ih-period">{entry.period}</span>
         </div>
 
-        <div className="review-card-actions">
+        <div className="ih-card-actions">
           <button
             type="button"
-            className={`review-check-btn${checked ? ' checked' : ''}`}
+            className={`ih-btn-check${checked ? ' active' : ''}`}
             onClick={() => onToggleChecked(entry.id)}
           >
             {checked ? <CheckCircle2 size={14} /> : <Circle size={14} />}
@@ -51,27 +51,27 @@ export function InterviewCard({
           </button>
           <button
             type="button"
-            className="review-expand-btn"
+            className="ih-btn-expand"
             onClick={() => onToggleExpand(entry.id)}
             aria-expanded={expanded}
           >
-            {expanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
-            <span>{expanded ? '收起' : '展开'}</span>
+            {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+            <span>{expanded ? '收起' : '展开详情'}</span>
           </button>
         </div>
       </div>
 
-      <h3 className="interview-card-title" onClick={() => onToggleExpand(entry.id)}>
+      <h3 className="ih-card-title" onClick={() => onToggleExpand(entry.id)}>
         {entry.title}
       </h3>
 
-      <p className="review-one-liner">
+      <p className="ih-tldr">
         <strong>一句话说清：</strong>
         {entry.tldr}
       </p>
 
-      <div className="interview-spoken-box">
-        <div className="interview-spoken-head">
+      <div className="ih-spoken">
+        <div className="ih-spoken-head">
           <MessageSquareQuote size={14} />
           <span>面试直接怎么说（30 秒大白话版）</span>
         </div>
@@ -79,8 +79,8 @@ export function InterviewCard({
       </div>
 
       {entry.pitfall && (
-        <div className="interview-pitfall-box">
-          <AlertTriangle size={14} />
+        <div className="ih-pitfall">
+          <AlertTriangle size={15} />
           <div>
             <strong>排雷 / 纠偏：</strong>
             <span>{entry.pitfall}</span>
@@ -89,8 +89,8 @@ export function InterviewCard({
       )}
 
       {expanded && !flashcardMode && (
-        <div className="interview-card-body">
-          <div className="interview-points-block">
+        <div className="ih-card-body">
+          <div className="ih-points">
             <h4>核心大白话拆解</h4>
             <ul>
               {entry.points.map((pt) => (
@@ -100,21 +100,17 @@ export function InterviewCard({
           </div>
 
           {entry.table && (
-            <div className="review-table-wrap">
-              <table className="review-table">
+            <div className="ih-table-wrap">
+              <table className="ih-table">
                 <thead>
                   <tr>
-                    {entry.table.headers.map((h) => (
-                      <th key={h}>{h}</th>
-                    ))}
+                    {entry.table.headers.map((h) => <th key={h}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {entry.table.rows.map((row, rIdx) => (
                     <tr key={`${entry.id}-row-${rIdx}`}>
-                      {row.map((cell, cIdx) => (
-                        <td key={`${entry.id}-cell-${rIdx}-${cIdx}`}>{cell}</td>
-                      ))}
+                      {row.map((cell, cIdx) => <td key={`${entry.id}-cell-${rIdx}-${cIdx}`}>{cell}</td>)}
                     </tr>
                   ))}
                 </tbody>
@@ -123,19 +119,17 @@ export function InterviewCard({
           )}
 
           {entry.code && (
-            <div className="review-code-block">
-              <div className="review-code-title">{entry.code.title}</div>
-              <pre>
-                <code>{entry.code.snippet}</code>
-              </pre>
+            <div className="ih-code">
+              <div className="ih-code-head">{entry.code.title}</div>
+              <pre><code>{entry.code.snippet}</code></pre>
             </div>
           )}
 
           {entry.followUps && entry.followUps.length > 0 && (
-            <div className="interview-followups">
+            <div className="ih-followups">
               <h4>面试官必追问 Q&A</h4>
               {entry.followUps.map((qa) => (
-                <div className="interview-qa-item" key={qa.q}>
+                <div className="ih-qa" key={qa.q}>
                   <strong>问：{qa.q}</strong>
                   <p>答：{qa.a}</p>
                 </div>
@@ -143,14 +137,10 @@ export function InterviewCard({
             </div>
           )}
 
-          <div className="interview-card-foot">
-            <span className="interview-source">来源：{entry.source}</span>
-            <div className="review-tag-row">
-              {entry.tags.map((tag) => (
-                <span key={tag} className="review-tag">
-                  #{tag}
-                </span>
-              ))}
+          <div className="ih-card-foot">
+            <span className="ih-source">来源：{entry.source}</span>
+            <div className="ih-tags">
+              {entry.tags.map((tag) => <span key={tag}>#{tag}</span>)}
             </div>
           </div>
         </div>

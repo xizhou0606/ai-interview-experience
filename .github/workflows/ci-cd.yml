@@ -1,0 +1,134 @@
+name: Production CI/CD (Cloudflare Pages)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  quality-gate:
+    name: Quality Gate & Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run architecture, data & UI primitive gates
+        run: npm run lint:ci
+
+      - name: Run TypeScript strict typecheck
+        run: npm run typecheck
+
+      - name: Build production bundle
+        run: npx vite build
+
+      - name: Verify production bundle integrity
+        run: |
+          test -s dist/index.html
+          ls dist/assets/InterviewPage-*.js >/dev/null
+          ls dist/assets/ReviewPage-*.js >/dev/null
+          echo "### Build Integrity Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Entry: \`dist/index.html\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Assets count: $(ls -1 dist/assets | wc -l)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload immutable build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-dist
+          path: dist
+          retention-days: 7
+
+  deploy-production:
+    name: Deploy to Cloudflare Pages (Production)
+    needs: quality-gate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://ai-interview-experience.pages.dev
+    steps:
+      - name: Download verified build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: production-dist
+          path: dist
+
+      - name: Check Cloudflare deployment credentials
+        id: cf_check
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "⚠️ CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID secrets not configured yet. Skipping automated deploy." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Deploy verified artifact to Cloudflare Pages
+        if: steps.cf_check.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=ai-interview-experience --branch=main --commit-hash=${{ github.sha }}
+
+      - name: Publish deployment summary
+        if: steps.cf_check.outputs.ready == 'true'
+        run: |
+          echo "### Production Deployed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Production: https://ai-interview-experience.pages.dev" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Interview Hub: https://ai-interview-experience.pages.dev/#interview" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-preview:
+    name: Deploy PR Preview (Cloudflare Pages)
+    needs: quality-gate
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: production-dist
+          path: dist
+
+      - name: Check Cloudflare deployment credentials
+        id: cf_check
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy PR preview to Cloudflare Pages
+        if: steps.cf_check.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=ai-interview-experience --branch=${{ github.head_ref }} --commit-hash=${{ github.sha }}

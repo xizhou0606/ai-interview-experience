@@ -36,6 +36,20 @@ export function App() {
   }, [])
 
   const routeKey = route.page === 'technology' || route.page === 'api' ? `${route.page}/${route.slug}` : route.page
+
+  if (route.page === 'interview') {
+    return (
+      <>
+        <RouteErrorBoundary resetKey={routeKey}>
+          <Suspense fallback={<main className="ih-main"><div className="route-loading" role="status" aria-live="polite">正在载入面试沉淀工作台…</div></main>}>
+            <AppRoutes route={route} onOpenSearch={() => setSearchOpen(true)} />
+          </Suspense>
+        </RouteErrorBoundary>
+        <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+      </>
+    )
+  }
+
   return (
     <>
       <Header active={route.page} onSearch={() => setSearchOpen(true)} onMenu={() => setMenuOpen(true)} />

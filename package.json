@@ -5,14 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "npm run lint:architecture && npm run lint:comparisons && npm run lint:api-content && npm run lint:framework-api && npm run lint:endpoints && tsc -b && vite build",
+    "build": "npm run lint:ci && npm run typecheck && vite build",
+    "lint:ci": "npm run lint:architecture && npm run lint:comparisons && npm run lint:framework-api && npm run lint:no-native-select",
+    "lint:local-repos": "npm run lint:api-content && npm run lint:endpoints",
     "lint:architecture": "node scripts/check-architecture.mjs",
     "lint:comparisons": "node scripts/check-technology-comparisons.mjs",
     "lint:api-content": "node scripts/check-api-content.mjs",
     "lint:framework-api": "node scripts/check-framework-api-content.mjs",
     "lint:endpoints": "node scripts/check-endpoint-content.mjs",
+    "lint:no-native-select": "node scripts/check-no-native-select.mjs",
     "typecheck": "tsc -b --pretty false",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "deploy:prod": "npm run build && WRANGLER_HIDE_BANNER=true bunx --bun wrangler pages deploy dist --project-name ai-interview-experience --branch main"
   },
   "dependencies": {
     "@radix-ui/react-popover": "^1.5.1",

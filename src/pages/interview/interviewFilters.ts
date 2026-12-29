@@ -9,7 +9,7 @@ import type { ModuleFilter, PriorityFilter, ViewMode } from './components/Interv
 
 export interface InterviewSection {
   key: string
-  pill: string
+  badge: string
   title: string
   subtitle: string
   entries: InterviewEntry[]
@@ -32,6 +32,11 @@ export function getWeekday(isoDate: string): string {
   const names = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
   const d = new Date(`${isoDate}T00:00:00`)
   return Number.isNaN(d.getTime()) ? '' : names[d.getDay()]
+}
+
+function formatChineseDate(isoDate: string): string {
+  const [y, m, d] = isoDate.split('-')
+  return `${y} 年 ${Number(m)} 月 ${Number(d)} 日`
 }
 
 export function buildModuleCounts(entries: InterviewEntry[]): Record<string, number> {
@@ -89,7 +94,7 @@ export function buildInterviewSections(entries: InterviewEntry[], viewMode: View
     return interviewModules
       .map((mod) => ({
         key: mod.id,
-        pill: mod.group,
+        badge: mod.group,
         title: mod.label,
         subtitle: mod.description,
         entries: entries.filter((e) => e.module === mod.id),
@@ -98,8 +103,8 @@ export function buildInterviewSections(entries: InterviewEntry[], viewMode: View
   }
   return groupEntriesByDate(entries).map((grp) => ({
     key: grp.dateKey,
-    pill: `${grp.dateKey} · ${getWeekday(grp.dateKey)}`,
-    title: grp.label,
+    badge: `${grp.dateKey} · ${getWeekday(grp.dateKey)}`,
+    title: formatChineseDate(grp.dateKey),
     subtitle: Array.from(new Set(grp.entries.map((e) => moduleMetaMap.get(e.module)?.shortLabel))).join(' · '),
     entries: grp.entries,
   }))

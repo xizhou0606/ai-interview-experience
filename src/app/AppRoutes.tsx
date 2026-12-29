@@ -18,7 +18,7 @@ const CoveragePage = lazy(() => import('../pages/coverage/CoveragePage').then((m
 const ReviewPage = lazy(() => import('../pages/review/ReviewPage').then((module) => ({ default: module.ReviewPage })))
 const InterviewPage = lazy(() => import('../pages/interview/InterviewPage').then((module) => ({ default: module.InterviewPage })))
 
-export function AppRoutes({ route }: { route: AppRoute }) {
+export function AppRoutes({ route, onOpenSearch }: { route: AppRoute; onOpenSearch?: () => void }) {
   if (route.page === 'home') return <HomePage />
   if (route.page === 'roadmap') return <RoadmapPage />
   if (route.page === 'technologies') return <TechnologiesPage />
@@ -30,7 +30,7 @@ export function AppRoutes({ route }: { route: AppRoute }) {
   if (route.page === 'patterns') return <PatternsPage />
   if (route.page === 'news') return <NewsPage />
   if (route.page === 'review') return <ReviewPage />
-  if (route.page === 'interview') return <InterviewPage />
+  if (route.page === 'interview') return <InterviewPage onOpenSearch={onOpenSearch} />
   if (route.page === 'sources') return <SourcesPage />
   if (route.page === 'api') {
     return <ApiDetailRoutePage slug={route.slug} />

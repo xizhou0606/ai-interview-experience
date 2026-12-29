@@ -1,0 +1,6 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-interview-experience",
+  "compatibility_date": "2026-12-29",
+  "pages_build_output_dir": "./dist"
+}

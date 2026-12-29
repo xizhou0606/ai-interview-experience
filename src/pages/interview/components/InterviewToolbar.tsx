@@ -1,4 +1,4 @@
-import { CalendarDays, CheckCircle2, ChevronsDownUp, ChevronsUpDown, Layers, RotateCcw, Search, Sparkles } from 'lucide-react'
+import { CalendarDays, CheckCircle2, ChevronsDownUp, ChevronsUpDown, Layers, Search, Sparkles, X } from 'lucide-react'
 import { DatePicker, type DatePickerDayItem } from '../../../components/ui/DatePicker/DatePicker'
 import { ShadcnSelect, type SelectOption } from '../../../components/ui/ShadcnSelect/ShadcnSelect'
 import type { InterviewModuleId, InterviewModuleMeta, InterviewPriority } from '../../../data/interview-hub'
@@ -21,8 +21,6 @@ interface InterviewToolbarProps {
   moduleCounts: Record<string, number>
   totalCount: number
   visibleCount: number
-  checkedCount: number
-  progressPercent: number
   onQueryChange: (v: string) => void
   onDateChange: (v: string) => void
   onModuleChange: (v: ModuleFilter) => void
@@ -31,21 +29,21 @@ interface InterviewToolbarProps {
   onToggleUnchecked: () => void
   onToggleFlashcard: () => void
   onToggleExpandAll: () => void
-  onResetProgress: () => void
+  onResetFilters: () => void
 }
 
 export function InterviewToolbar(props: InterviewToolbarProps) {
   const {
     query, dateFilter, moduleFilter, priorityFilter, viewMode, onlyUnchecked, flashcardMode, allExpanded,
-    dateItems, modules, moduleCounts, totalCount, visibleCount, checkedCount, progressPercent,
+    dateItems, modules, moduleCounts, totalCount, visibleCount,
     onQueryChange, onDateChange, onModuleChange, onPriorityChange, onViewModeChange,
-    onToggleUnchecked, onToggleFlashcard, onToggleExpandAll, onResetProgress,
+    onToggleUnchecked, onToggleFlashcard, onToggleExpandAll, onResetFilters,
   } = props
 
   const moduleOptions: SelectOption[] = [
     { value: '全部模块', label: '全部模块', meta: `${totalCount} 条` },
-    { value: '项目与简历', label: '全部 · 项目经历与简历', meta: `${moduleCounts['项目与简历'] ?? 0} 条` },
-    { value: '语雀八股文', label: '全部 · 语雀八股文', meta: `${moduleCounts['语雀八股文'] ?? 0} 条` },
+    { value: '项目与简历', label: '项目经历与简历', meta: `${moduleCounts['项目与简历'] ?? 0} 条` },
+    { value: '语雀八股文', label: '语雀全量八股文', meta: `${moduleCounts['语雀八股文'] ?? 0} 条` },
     ...modules.map((m) => ({
       value: m.id,
       label: m.label,
@@ -60,47 +58,14 @@ export function InterviewToolbar(props: InterviewToolbarProps) {
     { value: '加分', label: '只看「加分」亮点' },
   ]
 
-  return (
-    <section className="interview-toolbar" aria-label="面试沉淀筛选工具栏">
-      <div className="interview-module-strip" role="tablist" aria-label="按模块快捷筛选">
-        <button
-          type="button"
-          className={`interview-mod-pill${moduleFilter === '全部模块' ? ' active' : ''}`}
-          onClick={() => onModuleChange('全部模块')}
-        >
-          全部 <span>{totalCount}</span>
-        </button>
-        <button
-          type="button"
-          className={`interview-mod-pill is-group${moduleFilter === '项目与简历' ? ' active' : ''}`}
-          onClick={() => onModuleChange('项目与简历')}
-        >
-          项目与简历 <span>{moduleCounts['项目与简历'] ?? 0}</span>
-        </button>
-        <button
-          type="button"
-          className={`interview-mod-pill is-group${moduleFilter === '语雀八股文' ? ' active' : ''}`}
-          onClick={() => onModuleChange('语雀八股文')}
-        >
-          语雀八股文 <span>{moduleCounts['语雀八股文'] ?? 0}</span>
-        </button>
-        <span className="interview-strip-divider" aria-hidden="true" />
-        {modules.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            className={`interview-mod-pill${moduleFilter === m.id ? ' active' : ''}`}
-            onClick={() => onModuleChange(m.id)}
-            title={m.description}
-          >
-            {m.shortLabel} <span>{moduleCounts[m.id] ?? 0}</span>
-          </button>
-        ))}
-      </div>
+  const hasActiveFilter =
+    dateFilter !== '全部日期' || moduleFilter !== '全部模块' || priorityFilter !== '全部级别' || Boolean(query.trim()) || onlyUnchecked
 
-      <div className="interview-select-row">
-        <div className="review-select-field">
-          <span className="review-select-label">按日期选</span>
+  return (
+    <section className="ih-toolbar" aria-label="筛选与视图工具栏">
+      <div className="ih-toolbar-grid">
+        <div className="ih-field">
+          <span className="ih-field-label">按日期筛选</span>
           <DatePicker
             value={dateFilter}
             allValue="全部日期"
@@ -110,19 +75,19 @@ export function InterviewToolbar(props: InterviewToolbarProps) {
           />
         </div>
 
-        <div className="review-select-field">
-          <span className="review-select-label">按模块选</span>
+        <div className="ih-field">
+          <span className="ih-field-label">按模块筛选</span>
           <ShadcnSelect
             value={moduleFilter}
             options={moduleOptions}
             onValueChange={(val) => onModuleChange(val as ModuleFilter)}
-            ariaLabel="按模块筛选面试内容"
+            ariaLabel="按模块筛选"
             placeholder="选择模块"
           />
         </div>
 
-        <div className="review-select-field interview-select-narrow">
-          <span className="review-select-label">重要度</span>
+        <div className="ih-field">
+          <span className="ih-field-label">重要度</span>
           <ShadcnSelect
             value={priorityFilter}
             options={priorityOptions}
@@ -133,52 +98,51 @@ export function InterviewToolbar(props: InterviewToolbarProps) {
         </div>
       </div>
 
-      <div className="review-controls-row">
-        <label className="review-search-box">
+      <div className="ih-toolbar-bottom">
+        <label className="ih-search-field">
           <Search size={15} />
           <input
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="搜索项目名、Fiber、HLS、CAS、缓存、手写题、Pushy…"
+            placeholder="搜索项目名、Fiber、HLS、CAS、缓存、手写题…"
           />
+          {query && (
+            <button type="button" className="ih-clear-input" onClick={() => onQueryChange('')} aria-label="清空搜索">
+              <X size={13} />
+            </button>
+          )}
         </label>
 
-        <div className="interview-view-switch" role="group" aria-label="排序视图">
-          <button type="button" className={viewMode === 'date' ? 'active' : ''} onClick={() => onViewModeChange('date')}>
-            <CalendarDays size={13} />按日期排列
-          </button>
-          <button type="button" className={viewMode === 'module' ? 'active' : ''} onClick={() => onViewModeChange('module')}>
-            <Layers size={13} />按模块分组
-          </button>
-        </div>
+        <div className="ih-toolbar-actions">
+          <div className="ih-segmented" role="group" aria-label="排列方式">
+            <button type="button" className={viewMode === 'date' ? 'active' : ''} onClick={() => onViewModeChange('date')}>
+              <CalendarDays size={13} />按日期
+            </button>
+            <button type="button" className={viewMode === 'module' ? 'active' : ''} onClick={() => onViewModeChange('module')}>
+              <Layers size={13} />按模块
+            </button>
+          </div>
 
-        <div className="review-action-buttons">
-          <button type="button" className={`review-chip-btn${flashcardMode ? ' active' : ''}`} onClick={onToggleFlashcard}>
-            <Sparkles size={13} />{flashcardMode ? '闪卡速背：开' : '闪卡速背'}
+          <button type="button" className={`ih-toggle-btn${flashcardMode ? ' active' : ''}`} onClick={onToggleFlashcard}>
+            <Sparkles size={13} />闪卡速背
           </button>
-          <button type="button" className={`review-chip-btn${onlyUnchecked ? ' active' : ''}`} onClick={onToggleUnchecked}>
+          <button type="button" className={`ih-toggle-btn${onlyUnchecked ? ' active' : ''}`} onClick={onToggleUnchecked}>
             <CheckCircle2 size={13} />仅未掌握
           </button>
-          <button type="button" className="review-chip-btn" onClick={onToggleExpandAll}>
+          <button type="button" className="ih-toggle-btn" onClick={onToggleExpandAll}>
             {allExpanded ? <ChevronsDownUp size={13} /> : <ChevronsUpDown size={13} />}
             {allExpanded ? '全收起' : '全展开'}
           </button>
-          {checkedCount > 0 && (
-            <button type="button" className="review-chip-btn" onClick={onResetProgress}>
-              <RotateCcw size={13} />重置
-            </button>
-          )}
         </div>
       </div>
 
-      <div className="review-progress-bar">
-        <div className="review-progress-meta">
-          <strong>当前 {visibleCount} / {totalCount} 条</strong>
-          <span>已掌握 {checkedCount} 条（{progressPercent}%）</span>
-        </div>
-        <div className="review-progress-track">
-          <div className="review-progress-fill" style={{ width: `${progressPercent}%` }} />
-        </div>
+      <div className="ih-toolbar-status">
+        <span>当前显示 <strong>{visibleCount}</strong> / {totalCount} 条</span>
+        {hasActiveFilter && (
+          <button type="button" className="ih-reset-filter-btn" onClick={onResetFilters}>
+            清空全部筛选
+          </button>
+        )}
       </div>
     </section>
   )
