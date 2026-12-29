@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, Briefcase, CalendarDays, Menu, RotateCcw, Search, UserRound, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, Briefcase, CalendarDays, ListTree, Menu, RotateCcw, Search, UserRound, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { navigateTo } from '../../../app/router'
@@ -15,6 +15,7 @@ interface InterviewShellProps {
   onSelectTab: (tab: InterviewMenuTab) => void
   onResetProgress: () => void
   onOpenSearch: () => void
+  outline?: ReactNode
   children: ReactNode
 }
 
@@ -28,13 +29,16 @@ export function InterviewShell({
   onSelectTab,
   onResetProgress,
   onOpenSearch,
+  outline,
   children,
 }: InterviewShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [outlineOpen, setOutlineOpen] = useState(false)
 
   const pick = (tab: InterviewMenuTab) => {
     onSelectTab(tab)
     setDrawerOpen(false)
+    setOutlineOpen(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -46,9 +50,9 @@ export function InterviewShell({
     count?: number
     icon: typeof UserRound
   }> = [
-    { id: 'intro', num: '01', label: '自我介绍', sub: '自信去 AI 味 · 多版本', icon: UserRound },
-    { id: 'qa', num: '02', label: '面试题汇总', sub: '反重力提问 · 按日期/前后端', count: qaCount, icon: CalendarDays },
-    { id: 'bagu', num: '03', label: '八股文', sub: '语雀渠道同步 · 按日期/前后端', count: baguCount, icon: BookOpen },
+    { id: 'intro', num: '01', label: '自我介绍', sub: '极光矩阵 · 自信去 AI 味', icon: UserRound },
+    { id: 'qa', num: '02', label: '面试题汇总', sub: '反重力 · 日期/前后端', count: qaCount, icon: CalendarDays },
+    { id: 'bagu', num: '03', label: '八股文', sub: '语雀渠道 · 日期/前后端', count: baguCount, icon: BookOpen },
   ]
 
   const sidebarBody = (
@@ -117,6 +121,16 @@ export function InterviewShell({
         </div>
 
         <div className="ih-topbar-right">
+          {outline && (
+            <button
+              type="button"
+              className="ih-outline-trigger"
+              onClick={() => setOutlineOpen(true)}
+              aria-label="打开右侧目录大纲"
+            >
+              <ListTree size={14} /><span>大纲</span>
+            </button>
+          )}
           <button type="button" className="ih-search-btn" onClick={onOpenSearch}>
             <Search size={14} /><span>全站快速搜索</span><kbd>⌘K</kbd>
           </button>
@@ -132,6 +146,11 @@ export function InterviewShell({
           {sidebarBody}
         </aside>
         <main className="ih-main">{children}</main>
+        {outline && (
+          <aside className="ih-outline" aria-label="飞书式右侧目录大纲">
+            {outline}
+          </aside>
+        )}
       </div>
 
       {drawerOpen && (
@@ -144,6 +163,29 @@ export function InterviewShell({
               </button>
             </div>
             {sidebarBody}
+          </aside>
+        </div>
+      )}
+
+      {outlineOpen && outline && (
+        <div className="ih-drawer-backdrop is-right" onMouseDown={() => setOutlineOpen(false)} role="presentation">
+          <aside
+            className="ih-drawer is-right"
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              if ((e.target as HTMLElement).closest('button.ih-outline-item, button.ih-outline-date')) {
+                setOutlineOpen(false)
+              }
+            }}
+            aria-label="目录大纲抽屉"
+          >
+            <div className="ih-drawer-head">
+              <strong>目录大纲</strong>
+              <button type="button" className="ih-icon-btn" onClick={() => setOutlineOpen(false)} aria-label="关闭大纲">
+                <X size={16} />
+              </button>
+            </div>
+            {outline}
           </aside>
         </div>
       )}

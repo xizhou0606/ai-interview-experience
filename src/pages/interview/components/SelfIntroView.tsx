@@ -20,7 +20,7 @@ export function SelfIntroView() {
 
   return (
     <div className="ih-intro-wrap">
-      <div className="ih-intro-tabs" role="tablist" aria-label="选择自我介绍版本">
+      <div className="ih-intro-tabs" id="intro-script" role="tablist" aria-label="选择自我介绍版本">
         {selfIntroScripts.map((script) => (
           <button
             key={script.id}
@@ -54,7 +54,7 @@ export function SelfIntroView() {
           ))}
         </div>
 
-        <footer className="ih-script-tips">
+        <footer className="ih-script-tips" id="intro-tips">
           <div className="ih-script-tips-head"><Sparkles size={14} /><span>临场怎么说更有底气</span></div>
           <ul>
             {current.deliveryTips.map((tip) => <li key={tip}>{tip}</li>)}
@@ -62,14 +62,14 @@ export function SelfIntroView() {
         </footer>
       </article>
 
-      <section className="ih-intro-section">
+      <section className="ih-intro-section" id="intro-hooks">
         <div className="ih-intro-section-head">
           <Target size={16} />
           <h2>自我介绍后，故意留给面试官的 3 个高分钩子</h2>
         </div>
         <div className="ih-hooks-grid">
-          {introHooks.map((item) => (
-            <article className="ih-hook-card" key={item.hook}>
+          {introHooks.map((item, idx) => (
+            <article className="ih-hook-card" id={`intro-hook-${idx}`} key={item.hook}>
               <h3>{item.hook}</h3>
               <p className="ih-hook-why"><strong>为什么有效：</strong>{item.whyItWorks}</p>
               <p className="ih-hook-follow"><strong>怎么顺着展开：</strong>{item.howToFollow}</p>
@@ -78,14 +78,14 @@ export function SelfIntroView() {
         </div>
       </section>
 
-      <section className="ih-intro-section">
+      <section className="ih-intro-section" id="intro-defenses">
         <div className="ih-intro-section-head">
           <ShieldAlert size={16} />
           <h2>简历 4 个常见质疑底牌（稳住不虚）</h2>
         </div>
         <div className="ih-defense-list">
-          {resumeDefenses.map((item) => (
-            <article className="ih-defense-card" key={item.risk}>
+          {resumeDefenses.map((item, idx) => (
+            <article className="ih-defense-card" id={`intro-defense-${idx}`} key={item.risk}>
               <strong>{item.risk}</strong>
               <p>{item.answer}</p>
             </article>
