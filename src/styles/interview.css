@@ -272,10 +272,11 @@
 }
 
 .ih-menu-copy strong {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 750;
   color: var(--foreground);
   line-height: 1.25;
+  white-space: nowrap;
 }
 
 .ih-menu-card.active .ih-menu-copy strong {
@@ -782,17 +783,13 @@
   color: var(--muted-foreground);
 }
 
-/* Clean Shadcn Toolbar (Tabs 2 & 3) */
+/* Clean Shadcn Toolbar (Tabs 2 & 3) — Static so reading viewport stays spacious and outline jumps never get covered */
 .ih-toolbar {
-  position: sticky;
-  top: 66px;
-  z-index: 20;
   padding: 16px 18px;
   border-radius: 14px;
-  background: color-mix(in oklch, var(--card) 94%, transparent);
+  background: var(--card);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(14px);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -980,7 +977,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  scroll-margin-top: 150px;
+  scroll-margin-top: 76px;
 }
 
 .ih-intro-tabs,
@@ -1053,7 +1050,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  scroll-margin-top: 150px;
+  scroll-margin-top: 76px;
 }
 
 .ih-card.is-checked {
@@ -1339,6 +1336,23 @@
   font-size: 14px;
   line-height: 1.75;
   color: var(--ink-2);
+}
+
+.ih-points li strong,
+.ih-spoken strong {
+  color: var(--foreground);
+  font-weight: 750;
+}
+
+.ih-inline-code {
+  padding: 1px 5px;
+  margin: 0 2px;
+  border-radius: 5px;
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  color: var(--primary);
+  font-size: 0.88em;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
 }
 
 .ih-table-wrap {

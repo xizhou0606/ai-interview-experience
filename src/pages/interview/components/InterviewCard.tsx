@@ -12,6 +12,19 @@ interface InterviewCardProps {
   onToggleChecked: (id: string) => void
 }
 
+function renderInline(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={i}>{part.slice(2, -2)}</strong>
+    }
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return <code className="ih-inline-code" key={i}>{part.slice(1, -1)}</code>
+    }
+    return part
+  })
+}
+
 export function InterviewCard({
   index,
   entry,
@@ -67,12 +80,12 @@ export function InterviewCard({
       </div>
 
       <h3 className="ih-card-title" onClick={() => onToggleExpand(entry.id)}>
-        {entry.title}
+        {renderInline(entry.title)}
       </h3>
 
       <p className="ih-tldr">
         <strong>一句话说清：</strong>
-        {entry.tldr}
+        {renderInline(entry.tldr)}
       </p>
 
       <div className="ih-spoken">
@@ -80,7 +93,7 @@ export function InterviewCard({
           <MessageSquareQuote size={14} />
           <span>面试直接怎么说（30 秒大白话版）</span>
         </div>
-        <p>{entry.spokenAnswer}</p>
+        <p>{renderInline(entry.spokenAnswer)}</p>
       </div>
 
       {entry.pitfall && (
@@ -88,7 +101,7 @@ export function InterviewCard({
           <AlertTriangle size={15} />
           <div>
             <strong>排雷 / 纠偏：</strong>
-            <span>{entry.pitfall}</span>
+            <span>{renderInline(entry.pitfall)}</span>
           </div>
         </div>
       )}
@@ -99,7 +112,7 @@ export function InterviewCard({
             <h4>核心大白话拆解</h4>
             <ul>
               {entry.points.map((pt) => (
-                <li key={pt}>{pt}</li>
+                <li key={pt}>{renderInline(pt)}</li>
               ))}
             </ul>
           </div>
@@ -115,7 +128,7 @@ export function InterviewCard({
                 <tbody>
                   {entry.table.rows.map((row, rIdx) => (
                     <tr key={`${entry.id}-row-${rIdx}`}>
-                      {row.map((cell, cIdx) => <td key={`${entry.id}-cell-${rIdx}-${cIdx}`}>{cell}</td>)}
+                      {row.map((cell, cIdx) => <td key={`${entry.id}-cell-${rIdx}-${cIdx}`}>{renderInline(cell)}</td>)}
                     </tr>
                   ))}
                 </tbody>

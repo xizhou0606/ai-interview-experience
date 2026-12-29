@@ -95,7 +95,7 @@ export function InterviewOutline({
                         {child.tag}
                       </i>
                     )}
-                    <span>{child.label}</span>
+                    <span>{child.label.replace(/`/g, '')}</span>
                   </button>
                 )
               })}
