@@ -1,4 +1,4 @@
-import { BarChart3, BookMarked, BookOpen, Boxes, Braces, ChevronRight, FolderGit2, ListTree, Newspaper, NotebookPen, Route, Workflow, X } from 'lucide-react'
+import { BarChart3, BookMarked, BookOpen, Boxes, Braces, Briefcase, ChevronRight, FolderGit2, ListTree, Newspaper, NotebookPen, Route, Workflow, X } from 'lucide-react'
 import { navigateTo } from '../../../app/router'
 import { engineeringPatternTechnologies, frameworkTechnologies } from '../../../data/catalog'
 import { buildTechnologyNavigation } from '../../../data/technology-navigation'
@@ -10,6 +10,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
   if (!open) return null
   const openRoute = (hash: string) => { navigateTo(hash); onClose() }
   const sections = [
+    { title: '面试专题', items: [{ label: '面试沉淀与项目复盘', hash: '#interview', icon: Briefcase }] },
     { title: '开始', items: [{ label: '按日期复习笔记', hash: '#review', icon: NotebookPen }, { label: '学习路线', hash: '#roadmap', icon: Route }, { label: '技术栈总览与选型', hash: '#technologies', icon: Boxes }, { label: '技术新闻', hash: '#news', icon: Newspaper }] },
     ...buildTechnologyNavigation(frameworkTechnologies).map((group) => ({ title: group.label, items: group.technologies.map((tech) => ({ label: tech.learningName ?? tech.name, hash: `#technology/${tech.slug}`, icon: BookOpen })) })),
     { title: '工程实践', items: [{ label: '工程实践总览', hash: '#patterns', icon: Workflow }, ...engineeringPatternTechnologies.map((practice) => ({ label: practice.name, hash: `#technology/${practice.slug}`, icon: Workflow }))] },

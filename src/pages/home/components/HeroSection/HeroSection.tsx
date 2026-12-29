@@ -32,11 +32,11 @@ export function HeroSection() {
         <h1>全栈与 AI 工程，<br /><em>结构化</em> 复习工作台</h1>
         <p>把每日深度学习的高并发、分布式、Cloudflare、K8s、RAG/Agent 与 React 底层知识按日期沉淀成零废话闪卡，并与真实项目源码和官方 API 相互印证。</p>
         <div className="hero-actions">
-          <button className="button button-primary" onClick={() => navigateTo('#review')}>
-            <Play size={15} fill="currentColor" />打开按日复习笔记
+          <button className="button button-primary" onClick={() => navigateTo('#interview')}>
+            <Play size={15} fill="currentColor" />打开面试沉淀
           </button>
-          <button className="button button-quiet" onClick={() => navigateTo('#technologies')}>
-            浏览技术栈与 API<ArrowRight size={15} />
+          <button className="button button-quiet" onClick={() => navigateTo('#review')}>
+            按日复习笔记<ArrowRight size={15} />
           </button>
         </div>
         <div className="hero-proof">

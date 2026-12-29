@@ -1,0 +1,105 @@
+import type { InterviewEntry } from './types'
+
+export const baguNetworkEntries: InterviewEntry[] = [
+  {
+    id: 'yuque-url-to-render',
+    date: '2026-02-25',
+    period: '2026-02-25 语雀八股',
+    module: 'bagu-network',
+    subCategory: '浏览器与渲染原理',
+    priority: '必考',
+    title: '输入 URL 到页面展示全流程 + 浏览器渲染管线与事件三阶段',
+    tldr: '一句话串起 6 大站：查缓存 → DNS 找 IP → TCP 三次握手（HTTPS 再加 TLS）→ 发 HTTP 拿 HTML → 浏览器建 DOM/CSSOM/Render Tree → 布局(Layout) + 绘制(Paint) + GPU 合成上屏。',
+    source: '语雀八股文 · 问题 / 原型，new，浏览器',
+    tags: ['输入 URL 全过程', '关键渲染路径', 'DOM/CSSOM', '事件捕获冒泡'],
+    points: [
+      '网络阶段：先看强缓存（命中直接 200 本地读）→ DNS 递归解析域名成 IP（若直接输 IP 则跳过）→ TCP 三次握手（HTTPS 多一轮 TLS 密钥协商）→ 发 HTTP 请求，服务器路由/业务处理后返回 HTML。',
+      '解析与阻塞：字节转字符转 Token 构建 DOM 树；并行解析 CSS 构建 CSSOM 树；遇到普通 <script> 会暂停 HTML 解析去下载执行（所以推荐放 body 底部，或在 head 加 defer/async）。',
+      '渲染上屏：DOM + CSSOM 合并成 Render Tree（不含 display:none 节点）→ Layout 计算每个元素几何位置（改宽高位置触发「回流 Reflow」，开销大）→ Paint 填像素颜色（只改颜色触发「重绘 Repaint」）→ GPU 合成图层（transform/opacity 直接走合成层最丝滑）。',
+      '事件触发三阶段：先从 window 向下「捕获阶段」到目标节点 → 「目标阶段」→ 再向上「冒泡阶段」回 window（事件委托就是靠冒泡在父容器统一监听）。',
+    ],
+    spokenAnswer:
+      '输入 URL 到画面出来分网络和渲染两半：网络这半先看强缓存，没命中就 DNS 找 IP、TCP 三次握手（HTTPS 加 TLS），发请求把 HTML 拉回来；渲染这半浏览器一边把 HTML 变 DOM 树、CSS 变 CSSOM 树，合并成渲染树后算位置（Layout）、画像素（Paint）、交给 GPU 合成图层上屏。优化核心就是减少脚本阻塞（defer）和尽量用 transform/opacity 避开重排重绘。',
+  },
+  {
+    id: 'yuque-tcp-http-status',
+    date: '2026-02-25',
+    period: '2026-02-25 语雀八股',
+    module: 'bagu-network',
+    subCategory: '网络协议 · TCP & HTTP',
+    priority: '必考',
+    title: 'TCP 三次握手/四次挥手、HTTP vs HTTPS 与高频状态码（301/302/304/499）',
+    tldr: '三次握手确认“你听得到我、我也听得到你”再传可靠 HTTP；四次挥手因为全双工，两边各说一次“我发完了”；HTTPS 在 TCP 与 HTTP 间套 TLS 加密防窃听篡改。',
+    source: '语雀八股文 · 问题',
+    tags: ['三次握手', '四次挥手', 'HTTP/HTTPS', '499/301/302/304'],
+    points: [
+      '三次握手（建连）：① 客户端发 SYN → ② 服务端回 SYN+ACK → ③ 客户端回 ACK。必须 3 次是确认双方的“收”和“发”能力都正常，防历史滞留失效包白占服务端资源。',
+      '四次挥手（断连）：① 客户端发 FIN（我不发了）→ ② 服务端回 ACK（收到，等我把手里剩的数据发完）→ ③ 服务端发完再发 FIN → ④ 客户端回 ACK 后等 2MSL 彻底关闭。正因为服务端收到 FIN 时可能还有数据没发完，ACK 和 FIN 不能合并，所以要四次。',
+      'HTTP vs HTTPS：HTTP 明文传输默认端口 80；HTTPS 加了 SSL/TLS 证书（非对称加密换密钥 + 对称加密传数据）默认端口 443，防窃听、防篡改、防冒充，且是搜索引擎 SEO 加分项。',
+      '必背状态码：301 永久重定向（浏览器强缓存、SEO 权重转移）；302 临时重定向；304 协商缓存命中（直接用本地缓存省流量）；499 Nginx 专有非标准码——服务端还没处理完，客户端先嫌慢主动断开了连接（排查接口慢超时首选信号）。',
+    ],
+    spokenAnswer:
+      'HTTP 依赖 TCP 提供可靠有序传输，所以必须先三次握手确认双方收发都通畅。断开时因为 TCP 是全双工，客户端说不发了服务端可能还有尾巴数据要吐，所以服务端先回 ACK、吐完再发 FIN，一共四次挥手。状态码里 499 线上特别实用，它不是后端崩了，而是 Nginx 告诉你“后端太慢，前端或用户等不及主动把连接掐了”。',
+    pitfall:
+      '语雀原笔记纠偏：旧笔记误写了“http 默认端口号 1080”，千万别说错！标准答案是 HTTP 默认端口 80，HTTPS 默认端口 443。',
+  },
+  {
+    id: 'yuque-browser-cache',
+    date: '2024-03-21',
+    period: '2024-03-21 语雀八股',
+    module: 'bagu-network',
+    subCategory: '浏览器缓存机制',
+    priority: '必考',
+    title: '强缓存 vs 协商缓存：前后端上线静态资源缓存最佳实践',
+    tldr: '强缓存压根不发请求直接 200 读本地；强缓存过期后走协商缓存问服务器“变没变”，没变回 304 继续用本地；工程黄金搭档：HTML 走协商缓存，带 Hash 的 JS/CSS 走 1 年强缓存。',
+    source: '语雀八股文 · ot 算法，浏览器缓存 / 原型，new，浏览器',
+    tags: ['强缓存', '协商缓存', 'Cache-Control', 'ETag / 304'],
+    points: [
+      '强缓存（不发请求，Network 显示 200 memory/disk cache）：核心头 Cache-Control: max-age=31536000（优先级高于老旧的 Expires，因为 Expires 依赖客户端本地时钟不准）。',
+      '协商缓存（发请求问服务器，命中回 304 不传 body）：两对暗号——ETag / If-None-Match（文件内容指纹，精准度高，优先使用）和 Last-Modified / If-Modified-Since（修改时间，精确到秒有误差）。',
+      '生产部署黄金策略：入口 index.html 设 Cache-Control: no-cache（每次走协商缓存拿最新入口）；打包出来的 JS/CSS/图片文件名拼上内容 Hash（如 app.8f3a1.js），设 Cache-Control: public, max-age=31536000, immutable 强缓存一年，发版改 Hash 立刻生效不踩旧缓存坑。',
+    ],
+    spokenAnswer:
+      '强缓存和协商缓存核心区别就一个：发不发请求。强缓存看 Cache-Control 没过期就不发请求直接本地秒开；过期了才带 ETag 发请求走协商缓存，文件没改服务器回个空体 304 省流量。线上部署我们给 index.html 配 no-cache 走协商，给带内容哈希的 JS/CSS 配一年强缓存，既极速又不怕发版用户卡老代码。',
+  },
+  {
+    id: 'yuque-cookie-session-cors',
+    date: '2026-02-25',
+    period: '2026-02-25 语雀八股',
+    module: 'bagu-network',
+    subCategory: '鉴权与跨域安全',
+    priority: '必考',
+    title: 'Cookie vs Session 与跨域原理（为什么服务端请求不跨域？）',
+    tldr: 'Cookie 存浏览器（限 4KB、自动随同源请求带给后端），Session 存服务器（靠 Cookie 里的 sessionId 认人）；跨域只是浏览器的同源安全限制，服务端发请求压根没跨域这回事。',
+    source: '语雀八股文 · 问题 / Nextjs，React，PM2，F5 / 原型，new，浏览器',
+    tags: ['Cookie/Session', '同源策略', 'CORS', 'Nginx 反代', '安全头'],
+    points: [
+      'Cookie vs Session：Cookie 存在客户端、仅存约 4KB 字符串、易被窃取（需配 HttpOnly 防 JS 读、Secure 仅 HTTPS、SameSite 防 CSRF）；Session 存在服务端内存/Redis、安全可存任意对象，但高并发占服务端内存，分布式集群需存 Redis 共享。',
+      '什么是跨域：浏览器执行同源策略——只要「协议 + 域名 + 端口」任意一个不同，浏览器就会拦住 Ajax 响应（注意：请求其实往往已经发到后端了，是浏览器把回包拦了）。',
+      '为什么 Next.js/Node 服务端调接口不跨域：同源策略只约束浏览器，服务端对服务端发 HTTP 完全不受限，所以开发期用 dev-server proxy、上线用 Nginx 反向代理或 BFF 转发就能彻底绕开跨域。',
+      '线上 3 种标准解法：① 后端配 CORS 头（Access-Control-Allow-Origin，注意带 Cookie 时不能写 * 必须写具体域名并开 Allow-Credentials）；② Nginx 统一域名反代（生产最常用）；③ 历史遗留 JSONP（仅支持 GET，靠 <script> 不受同源限制，现在几乎淘汰）。',
+      '顺手加分安全响应头（Next.js 实战笔记）：Strict-Transport-Security（HSTS 强制 HTTPS）、X-Frame-Options: DENY（禁被恶意 iframe 嵌入点击劫持）。',
+    ],
+    spokenAnswer:
+      'Cookie 像发给用户的胸牌（存在浏览器、限 4KB），Session 像公司后台花名册（存在服务器或 Redis），每次请求浏览器自动带胸牌，后端凭 sessionId 查花名册认人。跨域本质是浏览器为了防恶意网站偷数据加的“同源锁”（协议域名端口必须全一样），服务端自己发请求不归浏览器管所以天然不跨域——线上我们最常用 Nginx 统一域名反向代理或者后端严谨配 CORS 解决。',
+  },
+  {
+    id: 'yuque-download-oss-proxy',
+    date: '2024-09-30',
+    period: '2024-09-30 语雀实战',
+    module: 'bagu-network',
+    subCategory: '实战场景 · 文件下载与 OSS 安全',
+    priority: '高频',
+    title: '大文件下载进度条、多文件 ZIP 打包下载与私有 OSS 防盗链反代',
+    tldr: '进度条靠响应头 Content-Length + Axios onDownloadProgress；大文件/ZIP 直接让浏览器接管流式下载不爆内存；私有 OSS 靠“无签名路径 + Nginx 截转鉴权接口 + 302”防链接外泄。',
+    source: '语雀八股文 · 问题 / 日常遇到的问题',
+    tags: ['下载进度条', 'Content-Length', 'ZIP 流下载', '私有 OSS 鉴权代理'],
+    points: [
+      '下载进度条拿不到 total 怎么办：Axios 的 onDownloadProgress 里 loaded / total 算百分比，如果 total 为 0，通常是后端流式响应没在 Header 里返回 Content-Length（或跨域没加 Access-Control-Expose-Headers: Content-Length），补上即可。',
+      '大文件与多文件 ZIP：用 Ajax 拿完整 Blob 再下会把几百 MB 全塞进浏览器内存容易崩；更优解是后端返回 Content-Type: application/zip + Content-Disposition: attachment;filename=xxx.zip，前端用 <a href> 走同源代理直接交由浏览器原生流式下载，自带进度条还不阻塞页面（若文件空/报错，后端可直接返回提示页）。',
+      '私有 OSS 防盗链架构：OSS 桶设为私有，接口绝不吐带长期签名的直链，只返回内部路径；前端请求统一经 Nginx（本地经 setupProxy）拦截该前缀转给后端鉴权接口，校验 Cookie/Token 合法后后端动态签发短期地址 302 跳转，别人就算复制 URL 出去没登录态也打不开。',
+    ],
+    spokenAnswer:
+      '文件下载要区分体量：小文件要做页面内进度条，让后端吐 Content-Length 配合 onDownloadProgress 算百分比；大文件或者多文件打包 ZIP，千万别用 Ajax 攒内存 Blob，直接后端设 Content-Disposition 附件头，前端走 <a href> 让浏览器原生流式接管。私有 OSS 图片防外泄则是后端只给内部路径，Nginx 反代进鉴权接口验完 Cookie 再 302 吐短期签名，彻底杜绝链接泄露。',
+  },
+]

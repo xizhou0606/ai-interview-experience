@@ -1,0 +1,110 @@
+import type { InterviewEntry } from './types'
+
+export const baguFrameworkEntries: InterviewEntry[] = [
+  {
+    id: 'yuque-react-fiber',
+    date: '2026-02-25',
+    period: '2026-02-25 语雀八股',
+    module: 'bagu-react',
+    subCategory: 'React 底层原理',
+    priority: '必考',
+    title: 'React 原理与 Fiber 架构：链表分片、双缓存、Render vs Commit',
+    tldr: '老版 Stack 架构递归 Diff 一旦开始就占死主线程导致掉帧；Fiber 把树改造成链表工作单元，拆成「可中断的 Render 找差异」+「不可中断的 Commit 一次性改 DOM」，配合双缓存切指针防白屏。',
+    source: '语雀八股文 · 问题 / react原理，继承 / 原型，new，浏览器',
+    tags: ['React Fiber', '虚拟 DOM', '双缓存', 'Lanes 优先级'],
+    points: [
+      '为什么要 Fiber：React 16 之前递归遍历虚拟 DOM 停不下来，大组件树超过 16.6ms 浏览器就掉帧卡顿；Fiber 用 child / sibling / return 三个指针把树变链表，随时可暂停、恢复。',
+      '三大角色大白话分工：Fiber 是“老板”（排优先级 Lanes、决定干一会歇一会），虚拟 DOM 是“图纸”（描述 UI 长啥样），Diff 算法是“找茬方法”（比对新旧差异）。',
+      '两阶段执行：① Render 阶段（可中断）：遍历生成 WorkInProgress Fiber 树、跑 Diff 打上副作用标记（新增/更新/删除），此阶段绝不碰真实 DOM；② Commit 阶段（不可中断同步执行）：拿标记清单一次性更新真实 DOM，防画面改一半出现撕裂。',
+      '双缓存机制：内存里维护 Current（当前屏幕上）和 WorkInProgress（后台正在算的新树）两棵树，通过 alternate 互指，新树全算完一瞬间切换 root.current 指针，彻底避免白屏。',
+    ],
+    spokenAnswer:
+      '面试讲 React Fiber 用“老板-设计师-施工队”最清晰：老架构一口气递归 Diff 不能停，树一大主线程就卡死掉帧。Fiber 把节点连成链表，分成两阶段——Render 阶段像设计师对着新旧图纸找差异打标记，不碰真实 DOM，所以遇到用户点击这种高优先级任务（Lane）可以随时打断让路；全部算完后进 Commit 阶段，像施工队一次性同步改完真实 DOM，并通过 Current/WorkInProgress 双缓存瞬切指针防止白屏。',
+    pitfall:
+      '高阶纠偏：老资料常说 Fiber 用 requestIdleCallback 调度，面试官追问一定要纠正——浏览器原生 requestIdleCallback 兼容性差且触发频率不稳定（约 20fps），React 实际自己实现了 Scheduler 包，底层优先用 MessageChannel 宏任务模拟 5ms 时间切片！',
+  },
+  {
+    id: 'yuque-setstate-events',
+    date: '2024-03-12',
+    period: '2024-03-12 语雀八股',
+    module: 'bagu-react',
+    subCategory: 'React 更新与事件机制',
+    priority: '必考',
+    title: 'setState 在 React 18 前后的批处理差异 + React 合成事件机制',
+    tldr: 'React 18 之前只在合成事件和生命周期里自动合并批处理（setTimeout/原生事件里同步）；React 18 全面自动批处理（无论放哪都异步合并），真要立刻同步 DOM 才用 flushSync。',
+    source: '语雀八股文 · react原理，继承 / 原型，new，浏览器',
+    tags: ['setState 批处理', 'flushSync', '合成事件', '事件委托'],
+    points: [
+      'setState 批处理演进：React 17 及以前，放 setTimeout、Promise.then、原生 addEventListener 里调 3 次 setState 会触发 3 次渲染；React 18 改用 createRoot 后全场景自动批处理（Automatic Batching），3 次合并成 1 次渲染。',
+      '如何强行同步更新：极少数需要立刻读更新后 DOM 尺寸的场景，用 react-dom 导出的 flushSync(() => setState(...)) 强迫同步刷新。',
+      '合成事件（SyntheticEvent）原理：React 不会在每个子 DOM 上单独绑监听，而是利用事件委托统一挂在容器根节点上，触发时包装成跨浏览器一致的合成事件对象，再沿 Fiber 树模拟捕获和冒泡。',
+    ],
+    spokenAnswer:
+      'setState 不是真的“异步 API”，而是 React 为了省性能做“批处理合并”。React 18 之前只在 React 自己管得到的合成事件和生命周期里合并，放到 setTimeout 或 Promise 里就变成同步每次都重渲染；React 18 之后全面开启自动批处理，所有地方默认合并，真要立刻同步才包一层 flushSync。',
+    pitfall:
+      '语雀老笔记两条版本纠偏（面试说出来直接显专业）：① React 17 起，合成事件委托挂载点已从 document 改到了应用根容器 #root（方便微前端多版本 React 共存）；② React 17 起已彻底移除“事件池（Event Pooling）”，异步里直接读 e.target 不再报错，不再需要调 e.persist()！',
+  },
+  {
+    id: 'yuque-react18-hooks',
+    date: '2024-01-24',
+    period: '2024-01-24 语雀八股',
+    module: 'bagu-react',
+    subCategory: 'React 18+ 并发特性与 Hooks',
+    priority: '高频',
+    title: 'React 18 核心新特性：useTransition / useDeferredValue / useId / useInsertionEffect',
+    tldr: '并发渲染两把利器把“高优输入”和“重型列表”拆开不卡顿：自己能改 setState 用 useTransition，只能接外部 props 值用 useDeferredValue。',
+    source: '语雀八股文 · react18新增特性 / 原型，new，浏览器',
+    tags: ['useTransition', 'useDeferredValue', 'useId', 'useInsertionEffect', 'ahooks'],
+    points: [
+      'useTransition（[isPending, startTransition]）：把耗时的状态更新包进 startTransition 标成“非紧急过渡”，让输入框打字优先响应，还能拿 isPending 展示柔和加载态。',
+      'useDeferredValue(value)：拿不到对方 setState（比如值是从 props 传进来的）时，派生出一个“延迟副本”，原值先立刻更新，重列表等主线程空了再用延迟值渲染（类似自适应防抖，不需要猜 300ms）。',
+      'createRoot & useId：废弃旧 ReactDOM.render 改用 createRoot 开启并发能力；useId 生成跨 SSR 服务端与客户端严格一致的唯一 ID（支持 identifierPrefix 防多微应用冲突），绝不用于列表 key。',
+      'useInsertionEffect：触发时机早于 useLayoutEffect 和 DOM 变更，专门给 CSS-in-JS 库在计算布局前注入 <style> 防止二次重排，业务代码几乎不写。',
+      '常用 ahooks 速记：useRequest（请求缓存重试）、useDebounceFn（防抖）、useThrottleFn（节流）、useUrlState（状态同步到 URL 查询参数）。',
+    ],
+    spokenAnswer:
+      'React 18 最实用的是用并发优先级保流畅：比如搜一个上万条的列表，输入框打字必须丝滑，把过滤列表的 setState 包进 startTransition 里标记成低优，打字就不卡了；如果状态不在我手里而是外部 props 传下来的，就用 useDeferredValue 拿到延迟副本去喂给重组件。另外 useId 专治 SSR 水合 ID 不一致，useInsertionEffect 是给 CSS-in-JS 库提前插样式用的。',
+  },
+  {
+    id: 'yuque-react-best-practices',
+    date: '2026-03-09',
+    period: '2026-03-09 语雀规范',
+    module: 'bagu-react',
+    subCategory: 'React 工程规范与实战技巧',
+    priority: '高频',
+    title: 'React 30 条工程规范精华 + Redux / Query 缓存 / Antd 避坑',
+    tldr: '页面最外层并行发请求、派生状态别进 effect 再 setState、按需订阅 Store、封装组件抓“单一职责+状态归属”，配合 TanStack Query 与 Antd 实战防踩坑。',
+    source: '语雀八股文 · react规范 / redux / 极光矩阵 / 日常遇到的问题',
+    tags: ['React 规范', 'Redux 单向流', 'TanStack Query', 'Antd 避坑', 'useKeepAliveEffect'],
+    points: [
+      '请求瀑布消灭法（规则 7-9）：页面最外层发请求子组件只吃 props；互不依赖的接口先同时发起（Promise.all）再 await，绝不写串行 await 白等。',
+      '重渲染避坑（规则 13-19）：能在渲染期算出来的派生值别写 useEffect + setState（白白多刷一帧）；别为简单计算滥用 useMemo；更新依赖旧值用函数式 setCount(c => c + 1) 防闭包过期；高频瞬态值放 useRef；全局监听必须在 effect return 里清理、滚动加 passive: true。',
+      '状态与包体积（规则 10-12 / 22-28）：重组件动态懒加载；谨慎桶文件（barrel import）防拖垮 Tree Shaking；能放组件局部的状态别塞全局 Store，订阅 Store 必须按 selector 精细切片；列表 key 严禁直接用 index；高频查找把 Array.find 换成 Map/Set。',
+      'Redux 单向数据流：View 派发 Action → Store 交 Reducer(state, action) 算出全新不可变 State → Store 通知订阅视图更新（常拆 actions / reducers / actionTypes 防魔法字符串）。',
+      'TanStack Query & 保活（极光矩阵笔记）：useRequest 封装 useQuery 按 queryKey 缓存，用 prefetchQuery 预热、setQueryData 乐观更新、invalidateQueries 精准失效；自研 useKeepAliveEffect 用 Map 存 depsHash，切页回来依赖没变绝不重复触发副作用。',
+      'Antd 实战 2 个经典坑：① Table columns 闭包拿不到外部最新状态时，把依赖加进 columns memo 或换 key；② Form 联动清空关联字段和校验红字要用 resetFields([fieldPath])，慎用 setFields。',
+    ],
+    spokenAnswer:
+      '我给团队定 React 规范最抓四条高收益红线：第一消灭请求瀑布，独立接口先并发再 await；第二能在渲染期间推导的值坚决不写 useEffect 再 setState；第三局部状态不进全局仓，进了 Store 必须精细 selector 订阅防止牵一发动全身；第四服务端缓存全部交给 TanStack Query 管（prefetch 预热 + invalidate 精准失效），别再往 Redux 里硬塞接口数据了。',
+  },
+  {
+    id: 'yuque-vue3-reactivity',
+    date: '2024-12-11',
+    period: '2024-12-11 语雀笔记',
+    module: 'bagu-react',
+    subCategory: 'Vue 3 响应式核心',
+    priority: '高频',
+    title: 'Vue 3 响应式（ref / reactive / computed / Pinia）与防解构失活',
+    tldr: 'Vue 3 靠 Proxy 拦截对象访问实现精准依赖追踪；ref 用 .value 包装任意值，reactive 代理对象；切忌直接解构 reactive 或 Pinia store，会直接丢掉响应式！',
+    source: '语雀八股文 · vue3学习',
+    tags: ['Vue 3', 'Proxy 响应式', 'ref/reactive', 'Pinia', 'storeToRefs'],
+    points: [
+      '<script setup>：编译期语法糖，顶层声明的变量和函数自动暴露给模板，省去 export default 和手动 return。',
+      'ref vs reactive：ref 支持原始值和对象（JS 里读写要 .value，template 里自动解包）；reactive 只能代理对象，直接改属性生效，但整对象重新赋值会断掉连接。',
+      'computed：带缓存的派生计算属性（类似 React useMemo），依赖不变绝不重算，默认只读不能直接改。',
+      '最大避坑——解构失活：const { count } = reactiveObj 或直接解构 Pinia store，拿到的是脱钩的普通值，后续改它页面不会更新！必须用 toRefs(state) 或 Pinia 官方的 storeToRefs(store) 保持响应式引用。',
+    ],
+    spokenAnswer:
+      '虽然我主力是 React，但 Vue 3 和 uni-app 项目我也落过地。Vue 3 核心记住三点：Proxy 替代了 Vue 2 的 defineProperty，天然监听新增属性和数组下标；组合式 API 里 ref 通用但 JS 里要 .value，reactive 专管对象；最容易踩的坑是直接解构 reactive 对象或 Pinia store 会导致响应式彻底失效，必须包一层 toRefs 或 storeToRefs。',
+  },
+]

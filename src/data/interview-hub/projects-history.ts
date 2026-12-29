@@ -1,0 +1,130 @@
+import type { InterviewEntry } from './types'
+
+export const historyProjectEntries: InterviewEntry[] = [
+  {
+    id: 'proj-restosuite',
+    date: '2026-01-26',
+    period: '2024 ~ 2026/03（随行付）',
+    module: 'projects-history',
+    subCategory: '随行付 · 跨境餐饮低代码 SaaS',
+    priority: '必考',
+    title: 'RestoSuite（跨境餐饮低代码装修平台 · 对标美团/企迈）',
+    tldr: '服务茉莉奶白、紫光园、兰湘子等连锁品牌的餐饮 SaaS 低代码平台：一套 JSON Schema 拖一次，同时运行在微信小程序、抖音小程序、H5 与 App。',
+    source: '随行付 · 简历核心项目四（workspace/suixingpay/bo-*）',
+    tags: ['Craft.js', 'Formily JSON Schema', 'dnd-kit', 'Monaco Editor', '多端渲染', 'Cursor + Figma MCP'],
+    points: [
+      '三层解耦架构：画布编辑器（Craft.js 管组件树与 History 撤销重做 + dnd-kit 排序 + react-moveable 缩放）、协议层（序列化纯 JSON Schema + Resolver 映射表还原组件）、多端渲染器彻底分离。',
+      '右侧配置面板降本：用 Formily JSON Schema 描述跨字段复杂联动（x-reactions），并挂 @monaco-editor/react 支持开发者直接改 JSON 与画布双向实时同步。',
+      '多端适配自定义指令：参考阿里低代码引擎，在解析层扩展 x-white-list（渠道显隐控制，如只在微信显示、抖音隐藏）、x-dataSource（动态拉数）、x-component-props，各端只需维护基础原子组件映射表。',
+      '国际化与 AI 提效落地：本地多语与远端动态下发多语合并；在团队内制定 Cursor Rules + 接入 Figma MCP，推动标准化 AI 页面搭建与营销互动矩阵（大转盘/集卡/集点）。',
+    ],
+    spokenAnswer:
+      'RestoSuite 是我在随行付带队做的跨境餐饮低代码平台，服务茉莉奶白这些连锁品牌。核心解决“商家装修一次，怎么同时跑在微信、抖音小程序、H5 和 App 上”。我们把画布、协议、渲染三层完全解耦：设计态用 Craft.js 管组件树和撤销重做、Formily 做右侧联动表单，最后产出一份纯 JSON Schema；渲染层通过扩展指令 x-white-list 屏蔽渠道差异、x-dataSource 绑定动态数据，各端只配一套原子组件 Resolver 就能直接渲染生效。',
+    followUps: [
+      {
+        q: '画布节点选中怎么和右侧 Formily 属性面板双向联动？',
+        a: '用高阶组件包一层负责画布点击高亮选中，通过事件总线通知右侧面板切换对应节点的 Schema 与初始值；右侧改动实时回写 Craft.js 节点 props，Monaco 代码区同理双向同步。',
+      },
+    ],
+  },
+  {
+    id: 'proj-carlink-saas',
+    date: '2024-11-08',
+    period: '2023 ~ 2025（随行付）',
+    module: 'projects-history',
+    subCategory: '随行付 · 0-1 跨境二手车 SaaS',
+    priority: '高频',
+    title: '结行车链 SaaS 系统（0-1 前端架构 + 工程基建沉淀）',
+    tldr: '跨境二手车全流程与财务核算 SaaS（百万级稳定盈利），从 0 到 1 搭建企业级中后台脚手架：Tabs 保活、自研约定式路由 Loader、并发 Loading 守卫与 OSS 安全反代。',
+    source: '随行付 · 简历核心项目五（workspace/suixingpay/carlink-front-saas）',
+    tags: ['React + Redux', 'Webpack Loader', 'Tabs Keep-Alive', '并发守卫', 'OSS 安全代理'],
+    points: [
+      '自研 Webpack config-loader：打包时自动扫描页面文件里的 config 静态配置，动态拼出完整路由树与 Tabs 元信息，消灭手改多份路由表的漏配问题。',
+      '多页签保活 + 约定式 HOC：点击路由自动生成顶部标签页且切页保留表单数据；根目录注册通用 HOC（发布订阅函数式弹窗/抽屉、自动面包屑、全局音视频预览），页面按 config 递归组合。',
+      '工程级封装细节：Ajax 并发 Loading 守卫（多个接口同时发只弹 1 个 Loading）；沉淀 useFunction（Ref + useCallback 解决闭包与 useEffect 依赖抖动，类似 React 19 useEffectEvent 思路）；createEnum 统一枚举中文映射。',
+      '私有 OSS 防盗链代理：后端不返回带签名直链，只给内部路径标识；本地 Proxy + 线上 Nginx 拦截重写到后端鉴权接口，验完 Cookie/Token 再 302 放行，既防复制外泄又屏蔽云厂商桶地址。',
+    ],
+    spokenAnswer:
+      '结行车链 SaaS 是我从 0 到 1 搭起来的中后台架构。我最看重“让业务同学写少代码且不出错”：写了个 Webpack config-loader 自动扫页面配置生成路由和保活 Tabs；封装了并发请求 Loading 计数守卫和防闭包抖动的 useFunction；针对阿里云私有 OSS 图片，后端只吐内部路径，走 Nginx 反代鉴权再 302，既不暴露真实桶地址也防止链接被盗用。',
+  },
+  {
+    id: 'proj-carlink-website',
+    date: '2024-11-01',
+    period: '2023 ~ 2024（随行付）',
+    module: 'projects-history',
+    subCategory: '随行付 · Next.js SSR 官网与 SEO',
+    priority: '高频',
+    title: '结行车链官网（Next.js SSR + 双端防闪烁 + 跨端扫码拍照 + 全维度 SEO）',
+    tldr: '跨境二手车品牌获客官网，攻克 SSR 服务端判定双端防闪烁、手机扫码 WebSocket 实时回传 PC 拍照与人脸认证、静态预渲染 SEO 与 PM2/Nginx 平滑升级。',
+    source: '随行付 · 简历核心项目六（workspace/suixingpay/carlink-website）',
+    tags: ['Next.js SSR/SSG', 'SEO / Sitemap', 'WebSocket 跨端', 'PM2', 'Nginx 切流'],
+    points: [
+      '双端判定彻底防闪烁：只在浏览器靠屏宽判移动端，SSR 先吐 PC 再水合成 H5 会剧烈闪屏。我们在 Node 服务端直接读 User-Agent，在 _document.js 给 html 提前挂 mobile 类名，再配合客户端视口与 Less Mixin 做双端样式彻底隔离。',
+      '跨端扫码拍照与人脸认证：手机扫码后用 MediaRecorder 调相机拍照，经 WebSocket 实时推回 PC 端展示；人脸识别异步结果同样走 WebSocket 实时通知 PC 刷新状态。',
+      '全维度 SEO 组合拳：高频新闻列表用 getStaticProps 静态预渲染秒开，全面上语义化标签 + JSON-LD / 微格式结构化数据，并基于约定式路由自动生成 sitemap.xml；接神策曝光埋点。',
+      '平滑运维：PM2 集群模式托管 Node 进程，写 Shell 脚本在发版期间切 Nginx 维护提示与平滑切流。',
+    ],
+    spokenAnswer:
+      '结行车链官网用 Next.js 做 SSR，最经典的坑是 PC/H5 双端水合闪烁——我们的做法是在服务端读请求头 User-Agent，在 _document.js 首屏直接往 html 挂类名，彻底消灭闪屏。新闻资讯页用 getStaticProps 静态预渲染配自动 sitemap.xml 和 JSON-LD 抓自然流量，另外还做了手机扫码拍照通过 WebSocket 实时传回 PC 的跨端交互，线上用 PM2 集群加 Nginx 切流保平滑发布。',
+  },
+  {
+    id: 'proj-jieying-app',
+    date: '2024-06-01',
+    period: '2022/11 ~ 2024（随行付）',
+    module: 'projects-history',
+    subCategory: '随行付 · React Native 热更新 App',
+    priority: '高频',
+    title: '结赢伙伴 App（React Native + Pushy 增量热更新 · 支撑日流水 50 亿生态）',
+    tldr: '服务鑫联盟代理商与终端激活监控的 RN 原生 App，搭起 JS 端工程架构、Pushy 灰度热更新、函数式 Portal 弹窗与原生体验基础组件库。',
+    source: '随行付 · 简历核心项目七（workspace/suixingpay/syt-app）',
+    tags: ['React Native', 'Pushy 热更新', 'Portal 弹窗', '锚点滚动', '自动化脚本'],
+    points: [
+      'Pushy 热更新与灰度：不改原生代码时，通过 Metro 打出增量 JS Bundle 经 Pushy 灰度下发，绕开漫长的应用商店审核实现线上秒级修 Bug。',
+      '原生体验组件库：参考 Antd 封装统一组件 API；基于 Portal + Observer 实现全局函数式动效弹窗（不用每个页面写一堆 visible 状态）；扩展 ScrollView + onLayout 动态测高做精准锚点定位。',
+      '工程化提效：网络层统一并发 setLoading、Toast 与业务码拦截；用 Node child_process 写构建与路由聚合脚本，降低组员日常重复操作。',
+    ],
+    spokenAnswer:
+      '结赢伙伴是随行付鑫联盟生态的核心移动端 App，生态业务日流水很大，所以对线上零事故和快速修复要求极高。我负责 JS 端架构、基础组件库和 Pushy 增量热更新，像全局函数式 Portal 弹窗、动态测高锚点滚动都是自己封装的。注意表述上我会强调：日流水 50 亿是整个生态的业务盘子，我的贡献是保住 App 端稳定迭代和快速热修复能力。',
+    pitfall:
+      '简历排雷必改点：简历原稿写“RN 里通过 Webpack 动态 require 扫描 .nav 路由文件”——面试官极易追问“RN 默认是 Metro 打包器，哪来的 Webpack require.context？”提前确认当年是用了构建前 Node 脚本自动生成路由映射表，还是 Re.Pack，切忌含糊被抓虫！',
+  },
+  {
+    id: 'proj-scrm-burn',
+    date: '2022-11-01',
+    period: '2020/05 ~ 2022/11（燃数科技）',
+    module: 'projects-history',
+    subCategory: '燃数科技 · 前端 Leader · SCRM & BFF',
+    priority: '高频',
+    title: 'SCRM 私域客户管理系统（React + Egg.js BFF + Taro 企微 + 裂变 H5）',
+    tldr: '带队从 0 落地私域客户生命周期平台：独立研发仿金数据可视化表单引擎、搭 Egg.js BFF 聚合鉴权层、做 Taro 企微侧边栏与 Canvas 海报裂变工具链。',
+    source: '燃数科技 · 前端 Leader · 简历核心项目八',
+    tags: ['React + Redux', 'Egg.js BFF', 'Taro 企微侧边栏', '自定义表单', 'WebSocket 心跳', 'Canvas 海报'],
+    points: [
+      '仿金数据自定义表单引擎：独立完成可视化拖拽排序表单设计器，生成的表单一份配置同时兼容 PC Web 与手机 H5 获客场景。',
+      'Egg.js BFF 中间层：给前端做微服务接口聚合裁剪，Middleware 统一拦截登录态，Controller 灵活配置免登白名单，屏蔽底层后端复杂性。',
+      '企微跨端与裂变 H5：用 Taro 开发企业微信聊天侧边栏；WebSocket + 心跳包实现自定义埋点；独立搞定微信授权、大转盘抽奖与 Canvas 动态合成带二维码分享海报。',
+      '组件治理与带队：用 Git Submodule 管理跨项目私有组件库，rc-notification 封装函数式弹窗，统筹组员拆任务、推 ESLint 门禁保期交付。',
+    ],
+    spokenAnswer:
+      '在燃数科技这两年半是我第一次带前端团队当 Leader，做的是 SCRM 私域平台。核心干了三件硬活：一是自己从零写了仿金数据的拖拽自定义表单，一份配置兼顾 PC 和 H5；二是用 Egg.js 搭了 BFF 层帮前端做接口拼盘和统一登录鉴权；三是用 Taro 做企微侧边栏、Canvas 合成裂变海报、WebSocket 心跳做自定义埋点，彻底吃透了 ToB 私域全链路。',
+  },
+  {
+    id: 'proj-tianrun-iot',
+    date: '2020-05-01',
+    period: '2018/03 ~ 2020/05（天润新能）',
+    module: 'projects-history',
+    subCategory: '天润新能 · 新能源 SaaS 与 IoT 大屏',
+    priority: '加分',
+    title: '新能源风机监控 SaaS（qiankun 微前端 + MQTT 秒级大屏 + RN App）',
+    tldr: '7 年职业起点打下的硬核基本功：用 qiankun 拆大型新能源 SaaS、靠 MQTT + 虚拟表格扛住千台风机秒级刷屏、ECharts + 高德 3D 地图做监控大屏。',
+    source: '天润新能 · 前端工程师 · 早期履历沉淀',
+    tags: ['qiankun 微前端', 'MQTT 秒级刷新', '虚拟表格', 'ECharts / 高德 3D', 'Umi + Dva'],
+    points: [
+      '微前端模块化拆分：基于 React + Umi + Dva，用 qiankun 将庞大新能源平台拆成可独立开发部署的子模块，解耦多团队发版冲突。',
+      '高并发 IoT 实时刷屏不卡顿：风场几千台设备每秒推运行数据，选用轻量 MQTT 订阅推送 + 虚拟滚动表格只渲染可视区 20 行，解决 DOM 爆炸卡死。',
+      '可视化与性能基础：用 ECharts + 高德 3D 地图搭建风场大屏，做 CDN 外链与按需引入优化打包体积，并参与 React Native 原生 App 开发。',
+    ],
+    spokenAnswer:
+      '最早在天润新能做新能源风场监控 SaaS，这两年帮我打牢了工程底子——面对几千台风机每秒吐数据，用 MQTT 配合虚拟表格才扛住不卡死，还落地了 qiankun 微前端拆分和 ECharts+高德 3D 监控大屏，也从那时候开始接触 React Native。',
+  },
+]
