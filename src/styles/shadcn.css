@@ -1,0 +1,388 @@
+/* shadcn/ui Radix Select & Popover Calendar Primitives */
+
+.ui-select-trigger,
+.ui-datepicker-trigger {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.ui-select-trigger:hover,
+.ui-datepicker-trigger:hover {
+  border-color: var(--ring);
+  background: var(--accent-soft);
+}
+
+.ui-select-trigger:focus-visible,
+.ui-datepicker-trigger:focus-visible,
+.ui-select-trigger[data-state='open'],
+.ui-datepicker-trigger[data-state='open'] {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ring-soft);
+}
+
+.ui-select-trigger > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.ui-select-icon,
+.ui-datepicker-caret {
+  flex: 0 0 auto;
+  display: inline-flex;
+  color: var(--muted-foreground);
+  transition: transform 0.15s ease;
+}
+
+.ui-select-trigger[data-state='open'] .ui-select-icon,
+.ui-datepicker-trigger[data-state='open'] .ui-datepicker-caret {
+  transform: rotate(180deg);
+  color: var(--primary);
+}
+
+.ui-select-content {
+  z-index: 160;
+  min-width: max(var(--radix-select-trigger-width), 180px);
+  max-width: min(360px, calc(100vw - 24px));
+  max-height: min(340px, var(--radix-select-content-available-height));
+  overflow: hidden;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-popover);
+  animation: uiPopoverIn 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ui-select-viewport {
+  padding: 5px;
+}
+
+.ui-select-scroll-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  color: var(--muted-foreground);
+  background: var(--popover);
+}
+
+.ui-select-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 10px 7px 32px;
+  border-radius: 7px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--popover-foreground);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.ui-select-item[data-highlighted] {
+  background: var(--accent-soft);
+  color: var(--primary);
+}
+
+.ui-select-item[data-state='checked'] {
+  font-weight: 650;
+  color: var(--primary);
+}
+
+.ui-select-item-check {
+  position: absolute;
+  left: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  color: var(--primary);
+}
+
+.ui-select-item-meta {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 11.5px;
+}
+
+/* shadcn/ui DatePicker Popover */
+.ui-datepicker-lead {
+  flex: 0 0 auto;
+  color: var(--primary);
+}
+
+.ui-datepicker-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.ui-datepicker-popover {
+  z-index: 160;
+  width: min(590px, calc(100vw - 24px));
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-popover);
+  overflow: hidden;
+  animation: uiPopoverIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ui-datepicker-layout {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+}
+
+.ui-calendar-pane {
+  padding: 16px;
+  border-right: 1px solid var(--border);
+}
+
+.ui-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.ui-calendar-head strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.ui-calendar-head button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: var(--muted-foreground);
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.ui-calendar-head button:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.ui-calendar-weekdays,
+.ui-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.ui-calendar-weekdays {
+  margin-bottom: 6px;
+}
+
+.ui-calendar-weekdays span {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  padding: 4px 0;
+}
+
+.ui-calendar-empty {
+  height: 34px;
+}
+
+.ui-calendar-day {
+  position: relative;
+  height: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  cursor: default;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.ui-calendar-day:disabled {
+  opacity: 0.34;
+}
+
+.ui-calendar-day.has-notes {
+  color: var(--foreground);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ui-calendar-day.has-notes:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.ui-calendar-day.is-selected {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.ui-calendar-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--primary);
+  display: inline-block;
+}
+
+.ui-calendar-day.is-selected .ui-calendar-dot {
+  background: var(--primary-foreground);
+}
+
+.ui-calendar-legend {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+
+.ui-calendar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ui-datepicker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  max-height: 332px;
+  overflow-y: auto;
+}
+
+.ui-datepicker-list-head {
+  padding: 4px 8px 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ui-datepicker-option {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.ui-datepicker-option:hover {
+  background: var(--secondary);
+}
+
+.ui-datepicker-option.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.ui-datepicker-option > svg:first-child {
+  color: var(--primary);
+}
+
+.ui-datepicker-date-chip {
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--secondary);
+  color: var(--primary);
+  font: 700 11.5px ui-monospace, SFMono-Regular, monospace;
+}
+
+.ui-datepicker-option.active .ui-datepicker-date-chip {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.ui-datepicker-option div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.ui-datepicker-option strong {
+  font-size: 13px;
+  color: var(--foreground);
+}
+
+.ui-datepicker-option small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+
+.ui-datepicker-check {
+  color: var(--primary);
+}
+
+@keyframes uiPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 640px) {
+  .ui-datepicker-layout {
+    grid-template-columns: 1fr;
+  }
+  .ui-calendar-pane {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}

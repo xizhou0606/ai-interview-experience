@@ -38,7 +38,7 @@ export function App() {
   const routeKey = route.page === 'technology' || route.page === 'api' ? `${route.page}/${route.slug}` : route.page
   return (
     <>
-      <Header onSearch={() => setSearchOpen(true)} onMenu={() => setMenuOpen(true)} />
+      <Header active={route.page} onSearch={() => setSearchOpen(true)} onMenu={() => setMenuOpen(true)} />
       {route.page === 'home' ? <RouteErrorBoundary resetKey={routeKey}><AppRoutes route={route} /></RouteErrorBoundary> : (
         <DocsFrame active={route.page === 'technology' ? `technology/${route.slug}` : route.page === 'api' ? 'project-apis' : route.page}>
           <RouteErrorBoundary resetKey={routeKey}><Suspense fallback={<main className="docs-main"><div className="route-loading" role="status" aria-live="polite">正在载入正文，左侧菜单可以继续使用…</div></main>}><AppRoutes route={route} /></Suspense></RouteErrorBoundary>

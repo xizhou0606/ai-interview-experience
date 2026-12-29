@@ -10,6 +10,8 @@ import {
   Search,
   Zap,
 } from 'lucide-react'
+import { DatePicker } from '../../../components/ui/DatePicker/DatePicker'
+import { ShadcnSelect } from '../../../components/ui/ShadcnSelect/ShadcnSelect'
 import { REVIEW_DOMAINS, type ReviewDay, type ReviewDomain } from '../../../data/study-review'
 
 export type DateFilter = '全部日期' | string
@@ -69,14 +71,26 @@ export function ReviewToolbar({
     if (canStepNewer) onDateChange(days[currentIndex - 1].date)
   }
 
+  const pickerDays = days.map((day) => ({
+    date: day.date,
+    weekday: day.weekday,
+    theme: day.theme,
+    count: day.topics.length,
+  }))
+
+  const domainOptions = [
+    { value: '全部领域', label: '全部领域' },
+    ...REVIEW_DOMAINS.map((domain) => ({ value: domain, label: domain })),
+  ]
+
   return (
     <section className="review-control-deck" aria-label="日期选择与筛选">
       <div className="review-control-grid">
         <div className="review-field review-date-field">
-          <label htmlFor="review-date-select">
+          <span className="review-field-label">
             <CalendarDays size={14} />
             <span>选择复习日期</span>
-          </label>
+          </span>
           <div className="review-date-picker-row">
             <button
               type="button"
@@ -88,23 +102,12 @@ export function ReviewToolbar({
             >
               <ChevronLeft size={16} />
             </button>
-            <div className="review-select-wrap">
-              <select
-                id="review-date-select"
-                className="review-select"
-                value={dateFilter}
-                onChange={(event) => onDateChange(event.target.value)}
-              >
-                <option value="全部日期">
-                  全部日期（{days[days.length - 1]?.date} ~ {days[0]?.date} · {totalTopics} 专题）
-                </option>
-                {days.map((day) => (
-                  <option key={day.date} value={day.date}>
-                    {day.date}（{day.weekday}）· {day.topics.length} 专题 · {day.theme}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <DatePicker
+              value={dateFilter}
+              totalTopics={totalTopics}
+              days={pickerDays}
+              onChange={onDateChange}
+            />
             <button
               type="button"
               className="review-step-btn"
@@ -123,19 +126,13 @@ export function ReviewToolbar({
             <Filter size={14} />
             <span>按领域</span>
           </label>
-          <div className="review-select-wrap">
-            <select
-              id="review-domain-select"
-              className="review-select"
-              value={domainFilter}
-              onChange={(event) => onDomainChange(event.target.value as DomainFilter)}
-            >
-              <option value="全部领域">全部领域</option>
-              {REVIEW_DOMAINS.map((domain) => (
-                <option key={domain} value={domain}>{domain}</option>
-              ))}
-            </select>
-          </div>
+          <ShadcnSelect
+            id="review-domain-select"
+            value={domainFilter}
+            onValueChange={(value) => onDomainChange(value as DomainFilter)}
+            options={domainOptions}
+            ariaLabel="按领域筛选"
+          />
         </div>
 
         <div className="review-field review-search-field">

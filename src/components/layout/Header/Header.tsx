@@ -2,25 +2,39 @@ import { Code2, Menu, Search } from 'lucide-react'
 import { NAV_ITEMS } from '../../../app/navigation'
 import { navigateTo } from '../../../app/router'
 import { AppLogo } from '../../brand/AppLogo/AppLogo'
+import { ThemeToggle } from '../../ui/ThemeToggle/ThemeToggle'
 
 interface HeaderProps {
+  active?: string
   onSearch: () => void
   onMenu: () => void
 }
 
-export function Header({ onSearch, onMenu }: HeaderProps) {
+export function Header({ active, onSearch, onMenu }: HeaderProps) {
   return (
     <header className="site-header">
       <div className="header-inner">
         <AppLogo />
         <nav className="top-nav" aria-label="主导航">
-          {NAV_ITEMS.map((item) => <button key={item.hash} onClick={() => navigateTo(item.hash)}>{item.label}</button>)}
+          {NAV_ITEMS.map((item) => {
+            const isActive = active === item.hash.slice(1)
+            return (
+              <button
+                key={item.hash}
+                className={isActive ? 'is-active' : undefined}
+                onClick={() => navigateTo(item.hash)}
+              >
+                {item.label}
+              </button>
+            )
+          })}
         </nav>
         <div className="header-actions">
-          <button className="search-trigger" onClick={onSearch} aria-label="搜索技术栈、官方 API 或项目证据 ⌘ K">
-            <Search size={15} /><span>搜索技术栈、官方 API 或项目证据</span><kbd>⌘ K</kbd>
+          <button className="search-trigger" onClick={onSearch} aria-label="搜索复习笔记、技术栈或 API ⌘ K">
+            <Search size={15} /><span>搜索复习笔记、技术栈、API…</span><kbd>⌘K</kbd>
           </button>
-          <a className="icon-button desktop-only" href="https://github.com/agniwen/ai-interview" target="_blank" rel="noreferrer" aria-label="查看 ai-interview 源码"><Code2 size={18} /></a>
+          <ThemeToggle />
+          <a className="icon-button desktop-only" href="https://github.com/xizhou0606/ai-interview-experience" target="_blank" rel="noreferrer" aria-label="查看 GitHub 仓库"><Code2 size={17} /></a>
           <button className="icon-button mobile-only" onClick={onMenu} aria-label="打开菜单"><Menu size={19} /></button>
         </div>
       </div>

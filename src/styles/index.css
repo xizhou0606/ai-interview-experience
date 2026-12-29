@@ -5,5 +5,7 @@
 @import './api-explorer.css';
 @import './api-detail.css';
 @import './endpoints.css';
+@import './shadcn.css';
 @import './review.css';
+@import './theme-modern.css';
 @import './responsive.css';

@@ -3,10 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f7f2" />
+    <meta name="theme-color" content="#f8f9fc" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="description" content="从真实 AI 项目代码中提炼的框架指南、工程模式与生产最佳实践。" />
-    <title>AI 实战手册 · 从真实代码学习 AI 工程</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <meta name="description" content="从真实 AI 项目源码提炼的全栈架构指南、框架 API 与个人每日面试复习手册。" />
+    <title>AI 实战手册 · 全栈架构与每日复习工作台</title>
+    <script>
+      try {
+        if (localStorage.getItem('ai-guide-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

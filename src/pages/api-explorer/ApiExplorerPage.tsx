@@ -2,6 +2,7 @@ import { ListTree, RotateCcw, Search, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { DocsShell } from '../../components/docs/DocsShell/DocsShell'
 import { PageIntro } from '../../components/docs/PageIntro/PageIntro'
+import { ShadcnSelect } from '../../components/ui/ShadcnSelect/ShadcnSelect'
 import { navigateTo } from '../../app/router'
 import { apiEntries, apiModules, apiTechnologyStacks, getApiTechnologyStack } from '../../data/apis'
 import { ApiCard } from './components/ApiCard/ApiCard'
@@ -75,9 +76,9 @@ export function ApiExplorerPage() {
       <TechnologyStackPicker entries={apiEntries} value={stack} onChange={(nextStack) => { setStack(nextStack); setModule('all'); setPage(1); remember({ stack: nextStack, module: 'all' }) }} />
       <section className="api-filter-panel">
         <div className="api-search-box"><Search size={17} /><input name="api-search" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); remember({ search: event.target.value }) }} placeholder="搜索 API、签名、参数或技术…" /></div>
-        <label><span><SlidersHorizontal size={14} />能力模块</span><select name="api-module" value={module} onChange={(event) => { setModule(event.target.value); setPage(1); remember({ module: event.target.value }) }}><option value="all">全部能力模块</option>{modules.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label>
-        <label><span>类型</span><select name="api-kind" value={kind} onChange={(event) => { setKind(event.target.value); setPage(1); remember({ kind: event.target.value }) }}><option value="all">全部类型</option>{kinds.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-        <label><span>实现状态</span><select name="api-status" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); remember({ status: event.target.value }) }}><option value="all">全部状态</option><option value="production">生产链路</option><option value="defined-only">已定义未接线</option><option value="fallback">备用实现</option><option value="best-effort">尽力执行</option></select></label>
+        <div className="ui-filter-field"><span><SlidersHorizontal size={14} />能力模块</span><ShadcnSelect ariaLabel="筛选能力模块" value={module} onValueChange={(next) => { setModule(next); setPage(1); remember({ module: next }) }} options={[{ value: 'all', label: '全部能力模块' }, ...modules.map((item) => ({ value: item.slug, label: item.name }))]} /></div>
+        <div className="ui-filter-field"><span>类型</span><ShadcnSelect ariaLabel="筛选类型" value={kind} onValueChange={(next) => { setKind(next); setPage(1); remember({ kind: next }) }} options={[{ value: 'all', label: '全部类型' }, ...kinds.map((item) => ({ value: item, label: item }))]} /></div>
+        <div className="ui-filter-field"><span>实现状态</span><ShadcnSelect ariaLabel="筛选实现状态" value={status} onValueChange={(next) => { setStatus(next); setPage(1); remember({ status: next }) }} options={[{ value: 'all', label: '全部状态' }, { value: 'production', label: '生产链路' }, { value: 'defined-only', label: '已定义未接线' }, { value: 'fallback', label: '备用实现' }, { value: 'best-effort', label: '尽力执行' }]} /></div>
         <button onClick={reset}><RotateCcw size={14} />重置</button>
       </section>
       <div className="api-results-head"><div><strong>{visible.length}</strong><span> 个 API</span>{stack !== 'all' && <small> · {apiTechnologyStacks.find((item) => item.slug === stack)?.name}</small>}</div><p>第 {safePage} / {pageCount} 页 · 按技术栈学习，项目仅作为源码证据。</p></div>
