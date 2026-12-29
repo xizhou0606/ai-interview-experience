@@ -1,31 +1,26 @@
-import { CalendarDays, CheckCircle2, ChevronsDownUp, ChevronsUpDown, Layers, Search, Sparkles, X } from 'lucide-react'
+import { CheckCircle2, ChevronsDownUp, ChevronsUpDown, Search, Sparkles, X } from 'lucide-react'
 import { DatePicker, type DatePickerDayItem } from '../../../components/ui/DatePicker/DatePicker'
 import { ShadcnSelect, type SelectOption } from '../../../components/ui/ShadcnSelect/ShadcnSelect'
-import type { InterviewModuleId, InterviewModuleMeta, InterviewPriority } from '../../../data/interview-hub'
+import type { TechSide } from '../../../data/interview-hub'
 
-export type ModuleFilter = '全部模块' | '项目与简历' | '语雀八股文' | InterviewModuleId
-export type PriorityFilter = '全部级别' | InterviewPriority
-export type ViewMode = 'date' | 'module'
+export type SideFilter = '全部' | TechSide
 
 interface InterviewToolbarProps {
   query: string
   dateFilter: string
-  moduleFilter: ModuleFilter
-  priorityFilter: PriorityFilter
-  viewMode: ViewMode
+  sideFilter: SideFilter
+  topicFilter: string
+  topicOptions?: string[]
   onlyUnchecked: boolean
   flashcardMode: boolean
   allExpanded: boolean
   dateItems: DatePickerDayItem[]
-  modules: InterviewModuleMeta[]
-  moduleCounts: Record<string, number>
-  totalCount: number
+  sideCounts: { all: number; frontend: number; backend: number }
   visibleCount: number
   onQueryChange: (v: string) => void
   onDateChange: (v: string) => void
-  onModuleChange: (v: ModuleFilter) => void
-  onPriorityChange: (v: PriorityFilter) => void
-  onViewModeChange: (v: ViewMode) => void
+  onSideChange: (v: SideFilter) => void
+  onTopicChange: (v: string) => void
   onToggleUnchecked: () => void
   onToggleFlashcard: () => void
   onToggleExpandAll: () => void
@@ -34,68 +29,60 @@ interface InterviewToolbarProps {
 
 export function InterviewToolbar(props: InterviewToolbarProps) {
   const {
-    query, dateFilter, moduleFilter, priorityFilter, viewMode, onlyUnchecked, flashcardMode, allExpanded,
-    dateItems, modules, moduleCounts, totalCount, visibleCount,
-    onQueryChange, onDateChange, onModuleChange, onPriorityChange, onViewModeChange,
+    query, dateFilter, sideFilter, topicFilter, topicOptions, onlyUnchecked, flashcardMode, allExpanded,
+    dateItems, sideCounts, visibleCount,
+    onQueryChange, onDateChange, onSideChange, onTopicChange,
     onToggleUnchecked, onToggleFlashcard, onToggleExpandAll, onResetFilters,
   } = props
 
-  const moduleOptions: SelectOption[] = [
-    { value: '全部模块', label: '全部模块', meta: `${totalCount} 条` },
-    { value: '项目与简历', label: '项目经历与简历', meta: `${moduleCounts['项目与简历'] ?? 0} 条` },
-    { value: '语雀八股文', label: '语雀全量八股文', meta: `${moduleCounts['语雀八股文'] ?? 0} 条` },
-    ...modules.map((m) => ({
-      value: m.id,
-      label: m.label,
-      meta: `${moduleCounts[m.id] ?? 0} 条`,
-    })),
-  ]
-
-  const priorityOptions: SelectOption[] = [
-    { value: '全部级别', label: '全部重要度' },
-    { value: '必考', label: '只看「必考」核心' },
-    { value: '高频', label: '只看「高频」考点' },
-    { value: '加分', label: '只看「加分」亮点' },
-  ]
+  const selectTopics: SelectOption[] = topicOptions
+    ? [{ value: '全部专题', label: '全部专题' }, ...topicOptions.map((t) => ({ value: t, label: t }))]
+    : []
 
   const hasActiveFilter =
-    dateFilter !== '全部日期' || moduleFilter !== '全部模块' || priorityFilter !== '全部级别' || Boolean(query.trim()) || onlyUnchecked
+    dateFilter !== '全部日期' || sideFilter !== '全部' || topicFilter !== '全部专题' || Boolean(query.trim()) || onlyUnchecked
 
   return (
-    <section className="ih-toolbar" aria-label="筛选与视图工具栏">
-      <div className="ih-toolbar-grid">
+    <section className="ih-toolbar" aria-label="按日期与前后端筛选">
+      <div className={`ih-toolbar-grid${topicOptions ? ' has-topic' : ''}`}>
         <div className="ih-field">
           <span className="ih-field-label">按日期筛选</span>
           <DatePicker
             value={dateFilter}
             allValue="全部日期"
-            totalTopics={totalCount}
+            totalTopics={sideCounts.all}
             days={dateItems}
             onChange={onDateChange}
           />
         </div>
 
         <div className="ih-field">
-          <span className="ih-field-label">按模块筛选</span>
-          <ShadcnSelect
-            value={moduleFilter}
-            options={moduleOptions}
-            onValueChange={(val) => onModuleChange(val as ModuleFilter)}
-            ariaLabel="按模块筛选"
-            placeholder="选择模块"
-          />
+          <span className="ih-field-label">前端 / 后端筛选</span>
+          <div className="ih-side-switch" role="group" aria-label="前端或后端筛选">
+            <button type="button" className={sideFilter === '全部' ? 'active' : ''} onClick={() => onSideChange('全部')}>
+              全部 <em>{sideCounts.all}</em>
+            </button>
+            <button type="button" className={sideFilter === '前端' ? 'active' : ''} onClick={() => onSideChange('前端')}>
+              前端 <em>{sideCounts.frontend}</em>
+            </button>
+            <button type="button" className={sideFilter === '后端' ? 'active' : ''} onClick={() => onSideChange('后端')}>
+              后端 <em>{sideCounts.backend}</em>
+            </button>
+          </div>
         </div>
 
-        <div className="ih-field">
-          <span className="ih-field-label">重要度</span>
-          <ShadcnSelect
-            value={priorityFilter}
-            options={priorityOptions}
-            onValueChange={(val) => onPriorityChange(val as PriorityFilter)}
-            ariaLabel="按重要度筛选"
-            placeholder="全部重要度"
-          />
-        </div>
+        {topicOptions && (
+          <div className="ih-field">
+            <span className="ih-field-label">八股专题</span>
+            <ShadcnSelect
+              value={topicFilter}
+              options={selectTopics}
+              onValueChange={onTopicChange}
+              ariaLabel="按八股专题筛选"
+              placeholder="全部专题"
+            />
+          </div>
+        )}
       </div>
 
       <div className="ih-toolbar-bottom">
@@ -104,7 +91,7 @@ export function InterviewToolbar(props: InterviewToolbarProps) {
           <input
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="搜索项目名、Fiber、HLS、CAS、缓存、手写题…"
+            placeholder="搜索关键词：Redis、Fiber、CAS、ONNX、Kafka、原型链、缓存…"
           />
           {query && (
             <button type="button" className="ih-clear-input" onClick={() => onQueryChange('')} aria-label="清空搜索">
@@ -114,15 +101,6 @@ export function InterviewToolbar(props: InterviewToolbarProps) {
         </label>
 
         <div className="ih-toolbar-actions">
-          <div className="ih-segmented" role="group" aria-label="排列方式">
-            <button type="button" className={viewMode === 'date' ? 'active' : ''} onClick={() => onViewModeChange('date')}>
-              <CalendarDays size={13} />按日期
-            </button>
-            <button type="button" className={viewMode === 'module' ? 'active' : ''} onClick={() => onViewModeChange('module')}>
-              <Layers size={13} />按模块
-            </button>
-          </div>
-
           <button type="button" className={`ih-toggle-btn${flashcardMode ? ' active' : ''}`} onClick={onToggleFlashcard}>
             <Sparkles size={13} />闪卡速背
           </button>
@@ -137,7 +115,7 @@ export function InterviewToolbar(props: InterviewToolbarProps) {
       </div>
 
       <div className="ih-toolbar-status">
-        <span>当前显示 <strong>{visibleCount}</strong> / {totalCount} 条</span>
+        <span>当前显示 <strong>{visibleCount}</strong> / {sideCounts.all} 题</span>
         {hasActiveFilter && (
           <button type="button" className="ih-reset-filter-btn" onClick={onResetFilters}>
             清空全部筛选

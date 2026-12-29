@@ -1,5 +1,5 @@
-import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Circle, MessageSquareQuote } from 'lucide-react'
-import { moduleMetaMap, type InterviewEntry } from '../../../data/interview-hub'
+import { AlertTriangle, BookOpen, CheckCircle2, ChevronDown, ChevronRight, Circle, MessageSquareQuote } from 'lucide-react'
+import type { InterviewEntry } from '../../../data/interview-hub'
 
 interface InterviewCardProps {
   index: number
@@ -22,9 +22,10 @@ export function InterviewCard({
   onToggleExpand,
   onToggleChecked,
 }: InterviewCardProps) {
-  const modMeta = moduleMetaMap.get(entry.module)
   const priorityClass =
     entry.priority === '必考' ? 'is-must' : entry.priority === '高频' ? 'is-high' : 'is-bonus'
+  const sideClass = entry.side === '前端' ? 'is-fe' : 'is-be'
+  const isYuque = entry.channel === '语雀渠道'
 
   return (
     <article
@@ -34,10 +35,14 @@ export function InterviewCard({
       <div className="ih-card-head">
         <div className="ih-card-meta">
           <span className="ih-index">{String(index + 1).padStart(2, '0')}</span>
+          <span className={`ih-side-badge ${sideClass}`}>{entry.side}</span>
+          <span className={`ih-channel-badge${isYuque ? ' is-yuque' : ''}`}>
+            {isYuque && <BookOpen size={11} />}
+            {entry.channel}
+          </span>
           <span className={`ih-priority ${priorityClass}`}>{entry.priority}</span>
-          <span className="ih-mod-badge">{modMeta?.shortLabel ?? entry.module}</span>
-          <span className="ih-subcat">{entry.subCategory}</span>
-          <span className="ih-period">{entry.period}</span>
+          <span className="ih-subcat">{entry.topicGroup}</span>
+          <span className="ih-period">{entry.date}</span>
         </div>
 
         <div className="ih-card-actions">
@@ -127,7 +132,7 @@ export function InterviewCard({
 
           {entry.followUps && entry.followUps.length > 0 && (
             <div className="ih-followups">
-              <h4>面试官必追问 Q&A</h4>
+              <h4>面试官追问 Q&A</h4>
               {entry.followUps.map((qa) => (
                 <div className="ih-qa" key={qa.q}>
                   <strong>问：{qa.q}</strong>
@@ -138,7 +143,7 @@ export function InterviewCard({
           )}
 
           <div className="ih-card-foot">
-            <span className="ih-source">来源：{entry.source}</span>
+            <span className="ih-source">入库来源：{entry.source}</span>
             <div className="ih-tags">
               {entry.tags.map((tag) => <span key={tag}>#{tag}</span>)}
             </div>

@@ -1,13 +1,6 @@
-export type InterviewModuleId =
-  | 'projects-ai'
-  | 'projects-history'
-  | 'strategy'
-  | 'bagu-js'
-  | 'bagu-react'
-  | 'bagu-network'
-  | 'bagu-engineering'
-  | 'bagu-crossplatform'
-
+export type InterviewMenuTab = 'intro' | 'qa' | 'bagu'
+export type TechSide = '前端' | '后端'
+export type EntryChannel = '反重力问答' | '语雀渠道'
 export type InterviewPriority = '必考' | '高频' | '加分'
 
 export interface InterviewFollowUp {
@@ -22,42 +15,56 @@ export interface InterviewTable {
 
 export interface InterviewEntry {
   id: string
-  /** ISO 日期用于按时间倒序排列与日期筛选（项目取最新交付/核心里程碑日期，八股文取语雀归档/更新日期） */
+  /** ISO 日期，用于按日期倒序展示与日历选择框筛选 */
   date: string
-  /** 展示用时间段或日期标签，如 "2026/03 - 至今" 或 "2024-03-12 语雀" */
-  period: string
-  module: InterviewModuleId
-  subCategory: string
+  /** 归属侧：前端 或 后端 */
+  side: TechSide
+  /** 入库渠道：反重力问答 或 语雀渠道 */
+  channel: EntryChannel
+  /** 细分标签，如 "分布式锁" / "React Fiber" / "JS 原型链" */
+  topicGroup: string
   priority: InterviewPriority
   title: string
-  /** 一句话核心结论（零废话） */
+  /** 一句话说清（零废话） */
   tldr: string
-  /** 来源标签（如 "明峰科技 · 核心矩阵" / "语雀八股文 · react原理，继承"） */
+  /** 原提问或语雀文档出处 */
   source: string
   tags: string[]
-  /** 核心大白话要点（关键词加粗用 **...** 或清晰短句） */
+  /** 核心大白话详细拆解 */
   points: string[]
-  /** 面试官面前可直接脱口而出的 30 秒口语版 */
+  /** 面试直接怎么开口说（30 秒大白话版） */
   spokenAnswer: string
-  /** 面试官必追问的硬核 Q&A（可选） */
+  /** 面试官追问 Q&A（可选） */
   followUps?: InterviewFollowUp[]
-  /** 高频避坑 / 纠偏提示（可选） */
+  /** 排雷 / 纠偏提示（可选） */
   pitfall?: string
-  /** 精炼对比表（可选） */
+  /** 对比表（可选） */
   table?: InterviewTable
-  /** 精炼手写/核心代码（可选） */
+  /** 代码示例（可选） */
   code?: {
     title: string
     snippet: string
   }
 }
 
-export interface InterviewModuleMeta {
-  id: InterviewModuleId
+export interface SelfIntroScript {
+  id: string
   label: string
-  shortLabel: string
-  group: '项目与简历' | '语雀八股文'
-  description: string
+  duration: string
+  scene: string
+  paragraphs: string[]
+  deliveryTips: string[]
+}
+
+export interface IntroHookCard {
+  hook: string
+  whyItWorks: string
+  howToFollow: string
+}
+
+export interface ResumeDefenseItem {
+  risk: string
+  answer: string
 }
 
 export interface InterviewDateGroup {

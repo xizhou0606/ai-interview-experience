@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Braces, Boxes, Briefcase, FolderGit2, Newspaper, NotebookPen, Search, Workflow } from 'lucide-react'
 import { navigateTo } from '../../../app/router'
 import { engineeringPatternTechnologies, frameworkTechnologies, patterns, projects } from '../../../data/catalog'
-import { allInterviewEntries, moduleMetaMap } from '../../../data/interview-hub'
+import { allInterviewEntries } from '../../../data/interview-hub'
 import { allReviewTopics } from '../../../data/study-review'
 import { publishedNews } from '../../../data/technology-news'
 
@@ -13,8 +13,8 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
   const [query, setQuery] = useState('')
   const [apiItems, setApiItems] = useState<SearchItem[]>([])
   const items = useMemo<SearchItem[]>(() => [
-    { title: '面试沉淀与项目复盘（独立专题）', subtitle: '全工作区项目经历、7 年履历深挖、排雷话术与语雀全量八股文', type: '面试沉淀', hash: '#interview' },
-    ...allInterviewEntries.map((item) => ({ title: item.title, subtitle: `${item.period} · ${moduleMetaMap.get(item.module)?.shortLabel ?? item.module} · ${item.tldr}`, type: '面试沉淀', hash: `#interview?item=${item.id}` })),
+    { title: '面试沉淀工作台（自我介绍 / 反重力面试题 / 语雀八股文）', subtitle: '独立 3 菜单面试工作台：自信版自我介绍、按日期汇总全量问答、语雀渠道八股文', type: '面试沉淀', hash: '#interview' },
+    ...allInterviewEntries.map((item) => ({ title: item.title, subtitle: `${item.date} · ${item.side} · ${item.channel} · ${item.tldr}`, type: '面试沉淀', hash: `#interview?tab=${item.channel === '语雀渠道' ? 'bagu' : 'qa'}&item=${item.id}` })),
     { title: '按日期复习笔记（12/24 – 12/28）', subtitle: '近 5 天全部面试知识点详讲、对比表、代码与 12 条排雷红线', type: '复习笔记', hash: '#review' },
     ...allReviewTopics.map((item) => ({ title: item.title, subtitle: `${item.date} · ${item.domain} · ${item.oneLiner}`, type: '复习笔记', hash: `#review?topic=${item.id}` })),
     ...frameworkTechnologies.map((item) => ({ title: item.name, subtitle: item.summary, type: `技术栈 · ${item.category}`, hash: `#technology/${item.slug}` })),

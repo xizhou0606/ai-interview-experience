@@ -1,19 +1,5 @@
-import {
-  groupEntriesByDate,
-  interviewModules,
-  moduleMetaMap,
-  type InterviewEntry,
-  type InterviewModuleId,
-} from '../../data/interview-hub'
-import type { ModuleFilter, PriorityFilter, ViewMode } from './components/InterviewToolbar'
-
-export interface InterviewSection {
-  key: string
-  badge: string
-  title: string
-  subtitle: string
-  entries: InterviewEntry[]
-}
+import type { InterviewEntry, InterviewMenuTab } from '../../data/interview-hub'
+import type { SideFilter } from './components/InterviewToolbar'
 
 export function readHashParam(key: string): string | null {
   const query = window.location.hash.split('?')[1]
@@ -21,10 +7,8 @@ export function readHashParam(key: string): string | null {
   return new URLSearchParams(query).get(key)
 }
 
-export function parseModuleParam(param: string | null): ModuleFilter | null {
-  if (!param) return null
-  if (param === '项目与简历' || param === '语雀八股文') return param
-  if (moduleMetaMap.has(param as InterviewModuleId)) return param as InterviewModuleId
+export function parseTabParam(param: string | null): InterviewMenuTab | null {
+  if (param === 'intro' || param === 'qa' || param === 'bagu') return param
   return null
 }
 
@@ -34,50 +18,43 @@ export function getWeekday(isoDate: string): string {
   return Number.isNaN(d.getTime()) ? '' : names[d.getDay()]
 }
 
-function formatChineseDate(isoDate: string): string {
-  const [y, m, d] = isoDate.split('-')
-  return `${y} 年 ${Number(m)} 月 ${Number(d)} 日`
-}
-
-export function buildModuleCounts(entries: InterviewEntry[]): Record<string, number> {
-  const counts: Record<string, number> = { '项目与简历': 0, '语雀八股文': 0 }
-  for (const entry of entries) {
-    counts[entry.module] = (counts[entry.module] ?? 0) + 1
-    const group = moduleMetaMap.get(entry.module)?.group
-    if (group) counts[group] = (counts[group] ?? 0) + 1
+export function countSides(entries: InterviewEntry[]) {
+  let frontend = 0
+  let backend = 0
+  for (const e of entries) {
+    if (e.side === '前端') frontend += 1
+    else backend += 1
   }
-  return counts
+  return { all: entries.length, frontend, backend }
 }
 
 export function filterInterviewEntries(
   entries: InterviewEntry[],
   opts: {
     dateFilter: string
-    moduleFilter: ModuleFilter
-    priorityFilter: PriorityFilter
+    sideFilter: SideFilter
+    topicFilter: string
     onlyUnchecked: boolean
     checkedIds: string[]
     normalizedQuery: string
   },
 ): InterviewEntry[] {
-  const { dateFilter, moduleFilter, priorityFilter, onlyUnchecked, checkedIds, normalizedQuery } = opts
+  const { dateFilter, sideFilter, topicFilter, onlyUnchecked, checkedIds, normalizedQuery } = opts
   return entries.filter((entry) => {
     if (dateFilter !== '全部日期' && entry.date !== dateFilter) return false
-    if (moduleFilter === '项目与简历' || moduleFilter === '语雀八股文') {
-      if (moduleMetaMap.get(entry.module)?.group !== moduleFilter) return false
-    } else if (moduleFilter !== '全部模块' && entry.module !== moduleFilter) {
-      return false
-    }
-    if (priorityFilter !== '全部级别' && entry.priority !== priorityFilter) return false
+    if (sideFilter !== '全部' && entry.side !== sideFilter) return false
+    if (topicFilter !== '全部专题' && entry.topicGroup !== topicFilter) return false
     if (onlyUnchecked && checkedIds.includes(entry.id)) return false
     if (!normalizedQuery) return true
     const haystack = [
       entry.title,
       entry.tldr,
       entry.spokenAnswer,
-      entry.subCategory,
+      entry.side,
+      entry.channel,
+      entry.topicGroup,
       entry.source,
-      entry.period,
+      entry.date,
       entry.pitfall ?? '',
       ...entry.tags,
       ...entry.points,
@@ -87,25 +64,4 @@ export function filterInterviewEntries(
       .toLowerCase()
     return haystack.includes(normalizedQuery)
   })
-}
-
-export function buildInterviewSections(entries: InterviewEntry[], viewMode: ViewMode): InterviewSection[] {
-  if (viewMode === 'module') {
-    return interviewModules
-      .map((mod) => ({
-        key: mod.id,
-        badge: mod.group,
-        title: mod.label,
-        subtitle: mod.description,
-        entries: entries.filter((e) => e.module === mod.id),
-      }))
-      .filter((g) => g.entries.length > 0)
-  }
-  return groupEntriesByDate(entries).map((grp) => ({
-    key: grp.dateKey,
-    badge: `${grp.dateKey} · ${getWeekday(grp.dateKey)}`,
-    title: formatChineseDate(grp.dateKey),
-    subtitle: Array.from(new Set(grp.entries.map((e) => moduleMetaMap.get(e.module)?.shortLabel))).join(' · '),
-    entries: grp.entries,
-  }))
 }
